@@ -21,3 +21,7 @@ To run it, serve this folder with any static server and open it.
 
 The 29.3% and 0.6% figures are 4Lunches' own, approved for use on 25 Dec 2026.
 The call and the answer shown are samples, and are labelled as samples.
+
+## Version B
+
+The folder `b/` holds a second version for an A/B test: the same box and tiles drawn live in the browser, with a longer, more technical page. See `b/README.md`.
