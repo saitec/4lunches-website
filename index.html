@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>4Lunches: four ways to listen to one customer</title>
+<meta name="claude:search" content="Version B of the 4Lunches website, for an A/B test. A live 3D Japanese lunchbox opens into four ways of listening to a customer: words, voice, pictures and orders. Includes a playable sample call, the nine steps of a study, a sample answer with the calls behind it, a study label, a comparison of research methods, limits, consent and common questions.">
+<meta name="description" content="4Lunches phones your customers, keeps asking why, and reads the words, the voice, the photos and the orders together.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120202">
+<link rel="preload" href="fonts/just-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="box3d.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className='js loading'</script>
+</head>
+<body>
+<a class="skip" href="#ask">Skip to contact</a>
+<div id="stage" aria-hidden="true"><canvas id="box3d"></canvas><i id="shade"></i><svg id="leads"></svg><i id="dark"></i><svg id="lines"></svg></div>
+<div id="load" role="status"><span id="pct" aria-hidden="true">0</span><span>Packing your lunch</span></div>
+<header><a class="logo" href="#top">4Lunches</a><div class="links"><a href="#box">The box</a><a href="#call">A sample call</a><a href="#steps">How it runs</a><a href="#bring">Questions</a><a class="btn small" href="#ask">Ask away</a></div></header>
+<main>
+<div id="show">
+  <section class="scene" id="top"><div class="pin"><div class="copy">
+    <h1>So, why did they stop buying?</h1>
+    <p class="lead">Ask them. We phone your customers and keep asking why. A person checks the answer before you see it.</p>
+    <div class="row"><a class="btn" href="#ask">Ask away</a><a class="line" href="#box">What’s in the box?</a></div>
+    <p class="hint">Drag the box. It turns.</p>
+  </div></div></section>
+  <section class="scene" id="box"><div class="pin"><div class="copy">
+    <h2>Four ways to listen to one customer.</h2>
+    <ol class="tags"><li><a href="#words"><b>Words</b><span>What they say</span></a></li><li><a href="#voice"><b>Voice</b><span>How they say it</span></a></li><li><a href="#pictures"><b>Pictures</b><span>What they show us</span></a></li><li><a href="#orders"><b>Orders</b><span>What they did</span></a></li></ol>
+  </div></div></section>
+  <section class="scene" id="words"><div class="pin"><div class="copy">
+    <p class="eye"><b>01</b> Words</p>
+    <h2>First, what they say.</h2>
+    <p class="lead">Our AI phones them and keeps asking why. We keep their exact words.</p>
+    <dl><dt>Good for</dt><dd>The reason, the way they’d tell a friend.</dd><dt>Can’t tell you</dt><dd>How many others feel the same.</dd></dl>
+  </div></div></section>
+  <section class="scene" id="voice"><div class="pin"><div class="copy">
+    <p class="eye"><b>02</b> Voice</p>
+    <h2>Then, how they say it.</h2>
+    <p class="lead">Speed, pauses, loudness, and the second they switch language. Four small clues.</p>
+    <dl><dt>Good for</dt><dd>Spotting the answer worth asking about again.</dd><dt>Can’t tell you</dt><dd>What they feel. A pause is only a pause.*</dd></dl>
+    <p class="foot">*NIQ compared faces with brain readings and found <a href="https://nielseniq.com/global/en/insights/commentary/2022/about-face-the-shift-away-from-facial-coding-technology/" target="_blank" rel="noopener">almost no link (r = .07)</a>. So we don’t guess moods.</p>
+  </div></div></section>
+  <section class="scene" id="pictures"><div class="pin"><div class="copy">
+    <p class="eye"><b>03</b> Pictures</p>
+    <h2>Now, show us.</h2>
+    <p class="lead">A photo of the shelf, the bill, the pack at home. People forget to mention the obvious.</p>
+    <dl><dt>Good for</dt><dd>The thing nobody thought to say.</dd><dt>Can’t tell you</dt><dd>What every other shelf looks like.</dd></dl>
+  </div></div></section>
+  <section class="scene" id="orders"><div class="pin"><div class="copy">
+    <p class="eye"><b>04</b> Orders</p>
+    <h2>And what they did.</h2>
+    <p class="lead">“I buy it every month.” Last order, June. See the gap? That’s where we start asking.</p>
+    <dl><dt>Good for</dt><dd>Catching the gap between said and did.</dd><dt>Can’t tell you</dt><dd>Why. That’s what the call is for.</dd></dl>
+  </div></div></section>
+</div>
+
+<div id="solid">
+<section class="dark" id="call">
+  <div class="top"><h2>Now play all four at once.</h2><p class="lead">One made-up customer, a minute and a half. Watch her reason change.</p></div>
+  <div class="deck" id="deck">
+    <div class="tracks" id="tracks"><i id="head"></i>
+      <div class="track t-words"><h3>Words</h3><div class="lane"></div></div>
+      <div class="track t-voice"><h3>Voice</h3><div class="lane"><canvas id="wave" aria-hidden="true"></canvas></div></div>
+      <div class="track t-pics"><h3>Pictures</h3><div class="lane"></div></div>
+      <div class="track t-orders"><h3>Orders</h3><div class="lane"></div></div>
+    </div>
+    <div class="bar"><button id="play" type="button" aria-label="Play the sample call"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="p1" d="M5 3l12 7-12 7z"/><path class="p2" d="M5 3h4v14H5zM12 3h4v14h-4z"/></svg></button><input id="seek" type="range" min="0" max="96" step="0.1" value="0" aria-label="Move through the call"><output id="clock">0:00</output></div>
+    <div class="now" aria-live="polite"><p id="said"></p><p id="note"></p></div>
+  </div>
+  <p class="foot">Sample call. We made it up to show you how the four fit together.</p>
+</section>
+
+<section class="paper split" id="steps">
+  <div class="side"><h2>So how does a study run?</h2><p class="lead">Nine steps. The small words are what researchers call them, so you can check our homework.</p><img src="pic/rolls.webp" width="1200" height="1500" alt="" loading="lazy"></div>
+  <ol class="steps">
+    <li><h3>You bring the question</h3><p>And the one thing you’ll do differently once you know.</p><i>research objective</i></li>
+    <li><h3>We decide who’d know</h3><p>Who bought, who left, the shopkeeper, your own staff.</p><i>population</i></li>
+    <li><h3>We draw names from your list</h3><p>By chance, so nobody gets to pick the happy ones.</p><i>random sample</i></li>
+    <li><h3>We write the first question</h3><p>Then try it on a few people. If it pushes them, it goes.</p><i>discussion guide, pilot</i></li>
+    <li><h3>The AI calls</h3><p>It says who it’s calling for, and that it’s an AI. Then it asks if now is okay.</p><i>fieldwork, consent</i></li>
+    <li><h3>It asks why, again</h3><p>First answers are polite. The third one is usually useful.</p><i>probing, laddering</i></li>
+    <li><h3>We put like with like</h3><p>Same reason, same pile. One call can sit in two.</p><i>coding, codeframe</i></li>
+    <li><h3>A person checks it</h3><p>They go back to the call and see if the answer holds up.</p><i>validation</i></li>
+    <li><h3>You fix it. We call again.</h3><p>Same question, a while later. Did it work?</p><i>tracking wave</i></li>
+  </ol>
+</section>
+
+<section class="red" id="back">
+  <div class="top"><h2>“It got expensive.” Okay, compared to what?</h2><p class="lead">What people say first, and what our AI asks back.</p></div>
+  <ul class="asks">
+    <li><q>It’s fine.</q><q>What would make it good?</q><i>Too vague</i></li>
+    <li><q>It got expensive.</q><q>Compared to what?</q><i>No comparison</i></li>
+    <li><q>I switched.</q><q>What happened that day?</q><i>No moment</i></li>
+    <li><q>Everyone says it’s bad.</q><q>And when you used it?</q><i>Someone else’s story</i></li>
+    <li><q>I always buy it.</q><q>When was the last time?</q><i>Too tidy</i></li>
+  </ul>
+</section>
+
+<section class="paper" id="answer">
+  <div class="top"><h2>Every answer has a call behind it.</h2><p class="lead">This one’s a sample. Tap a reason and see who said it.</p></div>
+  <div class="report">
+    <div class="reasons" role="tablist" aria-label="Reasons people stopped buying"></div>
+    <div class="proof" id="proof" role="tabpanel" aria-live="polite"></div>
+  </div>
+  <p class="foot">Sample study, made up. Forty calls tell you why. They don’t tell you how many people in all of India agree.</p>
+</section>
+
+<section class="paper split label-row" id="label">
+  <div class="side"><h2>It comes with a label, like food does.</h2><p class="lead">Who we called, who finished, what the AI did, and who checked. These are the things <a href="https://aapor.org/standards-and-ethics/disclosure-standards/" target="_blank" rel="noopener">AAPOR asks researchers to show</a>.</p><p class="lead">By the way, if a study won’t show you this, ask why.</p></div>
+  <div class="nutri"><h3>What’s inside</h3><p>Sample study: why did they stop buying?</p>
+    <dl class="big"><dt>Finished calls</dt><dd>40</dd></dl>
+    <dl><dt>Who</dt><dd>Bought 3+ times, then stopped for 90 days</dd><dt>List</dt><dd>The brand’s own customers</dd><dt>Picked</dt><dd>By chance</dd><dt>How</dt><dd>Phone, AI caller</dd><dt>Languages</dt><dd>Hindi, English, Kannada</dd><dt>When</dt><dd>3 to 9 June</dd><dt>Reward</dt><dd>None</dd><dt>Thrown out</dt><dd>3 calls, wrong person</dd><dt>AI did</dt><dd>Calling, writing up, first sort</dd><dt>A person did</dt><dd>Checked every answer</dd><dt>Margin of error</dt><dd>None. This finds reasons, it doesn’t count people.</dd></dl>
+  </div>
+</section>
+
+<section class="dark" id="finish">
+  <div class="top"><h2>29.3% finish our calls.</h2><p class="lead">The platform average is 0.6%.</p></div>
+  <div class="grains"><figure><canvas data-n="293" role="img" aria-label="1,000 grains of rice, 293 of them gold"></canvas><figcaption><b>29.3%</b> our calls</figcaption></figure><figure><canvas data-n="6" role="img" aria-label="1,000 grains of rice, 6 of them gold"></canvas><figcaption><b>0.6%</b> platform average</figcaption></figure></div>
+  <p class="foot">A thousand grains each. Gold is someone who stayed to the end.</p>
+</section>
+
+<section class="paper split" id="checks">
+  <div class="side"><h2>Cool, but who checks the AI?</h2><p class="lead">A person does. Before anything reaches you, they ask four things.</p><img src="pic/roe.webp" width="1200" height="1500" alt="" loading="lazy"></div>
+  <ol class="steps four">
+    <li><h3>Was it the right person?</h3><p>Someone who bought it. Their cousin doesn’t count.</p></li>
+    <li><h3>Did they say that?</h3><p>We go back to the recording. Machines mishear names, prices and Hinglish.</p></li>
+    <li><h3>Did we push them?</h3><p>If the question leaned one way, the answer goes.</p></li>
+    <li><h3>Does it match what they did?</h3><p>If the call and the orders disagree, we say so.</p></li>
+  </ol>
+</section>
+
+<section class="paper" id="others">
+  <div class="top"><h2>Look, everyone listens to something.</h2><p class="lead">Here’s what each one hears, and what it misses.</p></div>
+  <table><thead><tr><th scope="col">Method</th><th scope="col">Hears</th><th scope="col">Misses</th></tr></thead><tbody>
+    <tr><th scope="row">Viewing and shopping panels<small>like Nielsen for TV, NIQ for shopping</small></th><td>What people watch and buy, at huge scale</td><td>What was going on in their head</td></tr>
+    <tr><th scope="row">Brand trackers<small>like Kantar’s</small></th><td>How your brand is moving, month by month</td><td>What happened at one shop, one evening</td></tr>
+    <tr><th scope="row">Surveys</th><td>How many people think something</td><td>Anything you forgot to put in the options</td></tr>
+    <tr><th scope="row">Focus groups</th><td>How people react to each other</td><td>What they’d say alone</td></tr>
+    <tr><th scope="row">Social posts</th><td>What loud people say without being asked*</td><td>Everyone quiet</td></tr>
+    <tr class="us"><th scope="row">4Lunches</th><td>Why they did it, from the person who did it</td><td>How many. We’ll send you to a survey for that.</td></tr>
+  </tbody></table>
+  <p class="foot">*In the US, 10% of Twitter users <a href="https://www.pewresearch.org/internet/2019/04/24/sizing-up-twitter-users/" target="_blank" rel="noopener">wrote about 80% of the tweets</a> (Pew, 2019).</p>
+</section>
+
+<section class="red" id="bring">
+  <div class="top"><h2>Bring one of these.</h2><p class="lead">Or bring your own. The one your team keeps arguing about is usually best.</p></div>
+  <div class="chips" role="group" aria-label="Show questions about"><button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="brand">Brand</button><button type="button" aria-pressed="false" data-k="product">Product</button><button type="button" aria-pressed="false" data-k="shop">Shops</button></div>
+  <ul class="cards"></ul>
+</section>
+
+<section class="paper split" id="consent">
+  <div class="side"><h2>How would you like to be called?</h2><p class="lead">Like this, we think. So this is how it opens.</p></div>
+  <div class="script"><p>Hi, am I speaking with Meera?</p><p>I’m an AI, calling for the brand you ordered from in June. I’m not selling anything.</p><p>I’d like to ask why you stopped. It takes a few minutes and it’s recorded, so a person can check what I write down.</p><p>Is now okay?</p><ul><li>No means no. We don’t call back.</li><li>They can stop halfway.</li><li>They can ask us to delete it.</li></ul><p class="foot">Sample opening.</p></div>
+</section>
+
+<section class="dark split" id="limits">
+  <div class="side"><h2>What we can’t tell you.</h2><p class="lead">Better you hear it from us.</p><ul class="cant"><li><b>How many people agree.</b><span>Forty calls find the reason. A survey counts heads.</span></li><li><b>What someone feels.</b><span>We heard a pause. That’s all we heard.</span></li><li><b>What they’ll do next year.</b><span>They don’t know either.</span></li></ul></div>
+  <img src="pic/gap.webp" width="1500" height="1500" alt="A lunch tray of salmon sushi with one piece missing" loading="lazy">
+</section>
+
+<section class="red" id="brands"><div class="top mid"><h2>Brands we’ve worked with.</h2><p class="lead">From our work as a creative tech studio.</p></div>
+  <div class="tray"><picture><source media="(max-aspect-ratio: 1/1)" srcset="tray-tall.webp" width="1080" height="1952"><img src="tray-wide.webp" width="2100" height="762" loading="lazy" alt="Nestlé, Meta, Unilever, Oreo, Tanishq, Extramarks, ZEE5, 82°E, Star Sports, Stayfree, M·A·C, boAt, Duolingo, Nokia, Healthify, Fastrack, Mentos, Urban Company, Dharma Productions and Aamir Khan Productions"></picture><a href="#ask">Yours?</a></div>
+</section>
+
+<section class="paper split" id="faq">
+  <div class="side"><h2>You’re probably wondering.</h2></div>
+  <div class="faq">
+    <details><summary>Will my customers mind an AI calling?</summary><p>Some will, and they can say no. It tells them it’s an AI in the first few seconds. 29.3% of people stay to the end.</p></details>
+    <details><summary>What do you need from us?</summary><p>One question, a list of customers you’re allowed to contact, and their orders if you can share them.</p></details>
+    <details><summary>How many calls is enough?</summary><p>Fewer than you’d think, if you’re after reasons. One review of 23 papers found new ideas mostly stop turning up after <a href="https://pubmed.ncbi.nlm.nih.gov/34785096/" target="_blank" rel="noopener">9 to 17 interviews</a>, when the people are alike and the question is narrow. More kinds of people means more calls.</p></details>
+    <details><summary>Do you read emotions?</summary><p>No. We note how something was said, then a person listens again.</p></details>
+    <details><summary>Isn’t this a survey?</summary><p>A survey gives everyone the same questions. Here the next question depends on the last answer.</p></details>
+    <details><summary>When should we not use you?</summary><p>When you need a percentage. Or when you’ve already decided and just want a quote for the deck.</p></details>
+    <details><summary>Who’s behind this?</summary><p>4Lunches, in Bengaluru. A ShopOS studio.</p></details>
+  </div>
+</section>
+</div>
+
+<section class="scene" id="ask"><div class="pin"><div class="copy">
+  <h2><label for="q">What do you want to ask them?</label></h2>
+  <p class="lead">Write it the way you’d say it.</p>
+  <textarea id="q" rows="2" placeholder="Why do they buy once and vanish?"></textarea>
+  <div class="row"><a id="send" class="btn" href="https://wa.me/919900664100" target="_blank" rel="noopener">Ask away</a><a class="line" href="tel:+919900664100">+91 99006 64100</a></div>
+  <p class="hint">Opens WhatsApp, with your question in it.</p>
+</div></div></section>
+</main>
+<footer><p>4Lunches, Bengaluru</p><a class="plate" href="https://shopos.ai" target="_blank" rel="noopener"><picture><source media="(max-aspect-ratio: 1/1)" srcset="plate-tall.webp" width="1100" height="882"><img src="plate-wide.webp" width="2000" height="672" alt="A ShopOS studio" loading="lazy"></picture></a><a class="line" href="#top">Back to the top</a></footer>
+<script type="module" src="site.js" onerror="document.documentElement.className=''"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

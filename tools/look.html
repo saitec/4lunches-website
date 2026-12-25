@@ -1,0 +1,11 @@
+<!doctype html><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type=module>
+import {lunchbox} from '../box3d.js'
+const H=.62,q=new URLSearchParams(location.search); const L=await lunchbox(document.querySelector('canvas')); window.L=L
+const P={closed:{lid:[0,0,4*H],t1:[0,0,3*H],t2:[0,0,2*H],t3:[0,0,H],t4:[0,0,0],view:{t:[0,0,1.27],d:11.6,az:-30,el:19,x:.2,y:0,f:.008}},
+boom:{lid:[0,0,4*H+3.0],t1:[0,0,3*H+1.9],t2:[0,0,2*H+1.2],t3:[0,0,H+.55],t4:[0,0,0],view:{t:[0,0,2.5],d:17,az:-26,el:26,x:.18,y:0,f:.004}},
+laid:{t1:[-1.09,1.09,0],t2:[1.09,1.09,0],t3:[-1.09,-1.09,0],t4:[1.09,-1.09,0],piece:[.364,-.4625,.3],view:{t:[0,0,.3],d:15,az:0,el:76,x:.18,y:0,f:.004}},
+t2:{t2:[0,0,2*H],t3:[0,0,H],t4:[0,0,0],view:{t:[0,0,1.8],d:7.6,az:6,el:60,x:.2,y:0,f:.01}},t1:{t1:[0,0,3*H],t2:[0,0,2*H],t3:[0,0,H],t4:[0,0,0],view:{t:[0,0,2.4],d:6.4,az:0,el:56,x:.2,y:0,f:.01}},
+t3:{t3:[0,0,H],t4:[0,0,0],view:{t:[0,0,1.18],d:6.2,az:10,el:58,x:.2,y:0,f:.012}},rolls:{t3:[0,0,H],t4:[0,0,0],view:{t:[-.1,-.1,1.15],d:3.7,az:28,el:40,x:0,y:0,f:.022}},roe:{t2:[0,0,2*H],t3:[0,0,H],t4:[0,0,0],view:{t:[.35,-.45,1.8],d:3.3,az:-24,el:38,x:0,y:0,f:.024}},gap:{t4:[0,0,0],view:{t:[.2,-.25,.35],d:4.7,az:-12,el:47,x:0,y:0,f:.018}},t4:{t4:[0,0,0],view:{t:[0,0,.5],d:7,az:-6,el:54,x:.2,y:0,f:.01}}}
+L.size();L.set(P[q.get('p')||'closed']);if(q.get('n')==0)L.move(0,16);else{L.move(0,16);for(let i=0;i<(+q.get('n')||24);i++)L.rest(1)}
+document.title='done'
+</script>
