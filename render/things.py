@@ -8,6 +8,7 @@ for q in list(S.objects):
 IVORY=mat('ivory',(.90,.82,.66),.34,Coat_Weight=.6,Coat_Roughness=.15); bump(IVORY,noise(IVORY,30,3,'Object',(1,1,.1)).outputs[0],.12,.003)
 GLASS=mat('glass',(1,1,1),.0,Transmission_Weight=1.,IOR=1.45); INK=mat('seal ink',(.62,.015,.006),.55); BR=mat('polished brass',(.98,.70,.28),.20,Metallic=1.,Coat_Weight=.3); bump(BR,noise(BR,90,2).outputs[0],.06,.002)
 VERM=mat('vermilion',(.60,.020,.010),.18,Coat_Weight=1.,Coat_Roughness=.04); bump(VERM,noise(VERM,3,2).outputs[0],.05,.02)
+exec(open('skins.py').read())
 def turn(pts,m,parent,n=96,loc=(0,0,0),rot=(0,0,0)): return put(polymesh('t',*loft([np.array([(r*math.cos(a),r*math.sin(a),z) for a in np.linspace(0,TAU,n,endpoint=False)]) for r,z in pts]),m),parent,loc,rot)
 def tube(path,rad,m,parent,n=40,squash=1.):
     P=np.array(path,float); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True); up=np.array([0,1.,0]); R=[]
@@ -84,15 +85,19 @@ def pin(e):      # hard enamel, brass walls: a lapel pin
     _b.context.view_layer.update(); B=np.array([q.matrix_world@Vector(c_) for q in cs for c_ in q.bound_box]); lo_,hi=B.min(0),B.max(0); k=1.42/(hi[0]-lo_[0])
     for q in cs: q.data.extrude=.006/k; q.parent=e; q.scale=[s*k for s in q.scale]; q.location=((q.location[0]-(lo_[0]+hi[0])/2)*k,(q.location[1]-(lo_[1]+hi[1])/2)*k+.0,.050)
     e.rotation_euler=(0,0,0); return 2.2,0,70
-PAPER=mat('paper',(.90,.84,.72),.8); bump(PAPER,noise(PAPER,40,5).outputs[0],.35,.006)
-ALL=dict(onigiri=onigiri,nigiri=nigiri_,gunkan=gunkan,tamago=tamago,roots=roots,maki=maki,handset=handset,picked=picked,loupe=loupe,bell=bell,closed=closed,hanko=hanko,pin=pin)
+exec(open('more.py').read())
+ALL=dict(**MORE,onigiri=onigiri,nigiri=nigiri_,gunkan=gunkan,tamago=tamago,roots=roots,maki=maki,handset=handset,picked=picked,loupe=loupe,bell=bell,closed=closed,hanko=hanko,pin=pin)
 setup(PX,PX,SPP); S.render.film_transparent=True; S.cycles.max_bounces=10; S.cycles.transmission_bounces=8; S.cycles.film_transparent_glass=True; S.render.use_motion_blur=False; S.render.use_persistent_data=False
 bounce=put(polymesh('bounce',[(-9,-9,-1.1),(9,-9,-1.1),(9,9,-1.1),(-9,9,-1.1)],[(0,1,2,3)],mat('bounce',(.5,.03,.012),.6),False)); bounce.visible_camera=False
 S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='16'; bpy.context.view_layer.use_pass_mist=True
 back=area('back',(-2.6,3.6,2.2),(0,0,.1),1.6,150,(1,.80,.55),.5); KEY.data.energy=560
 CAM=bpy.data.objects.new('c',bpy.data.cameras.new('c')); S.collection.objects.link(CAM); S.camera=CAM; CAM.data.lens=110
 for name in WANT:
-    before=set(S.objects); e=empty(name); size,az,elv=ALL[name](e); bpy.context.view_layer.update(); obs=[o for o in S.objects if o not in before and o.type in('MESH','CURVE')]
+    before=set(S.objects); e=empty(name)
+    try: size,az,elv=ALL[name](e)
+    except Exception as x: print('BAD',name,repr(x),flush=True); continue
+
+    bpy.context.view_layer.update(); obs=[o for o in S.objects if o not in before and o.type in('MESH','CURVE')]
     az,elv=math.radians(az),math.radians(elv); d=Vector((math.sin(az)*math.cos(elv),-math.cos(az)*math.cos(elv),math.sin(elv))); rot=(-d).to_track_quat('-Z','Y'); M=rot.to_matrix(); P=[]
     dg=bpy.context.evaluated_depsgraph_get()
     for o in obs:

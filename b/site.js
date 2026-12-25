@@ -1,3 +1,4 @@
+import { GROUPS, PAGES } from './pages.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, still = +new URLSearchParams(location.search).get('still')
@@ -43,52 +44,53 @@ const draw = () => { const n = $$('#lines path').length; $$('#lines path').forEa
 outline()
 let L = null, sm = null, drag = 0, spinV = 0, spin = 0, sig = '', last = 0, awake = true
 const opened = new Promise((ok) => { const t0 = performance.now(); const go = (now) => { const cap = clamp((now - t0) / 1100); shown += (Math.min(real, cap) - shown) * .16; if (real >= 1 && shown > .985) { shown = 1; draw(); return ok() } draw(); requestAnimationFrame(go) }; if (calm || still) { const w = () => real >= 1 ? (shown = 1, draw(), ok()) : setTimeout(w, 50); w() } else requestAnimationFrame(go) })
-const engine = import('./box3d.js').then((m) => { real = .12; return m.lunchbox($('#box3d'), { touch, calm, onprogress: (p) => { real = .12 + .87 * p } }) }).catch((e) => { console.error(e); return null })
+const direct = PAGES.has(location.hash.slice(1)); if (direct) root.className = 'js ready page'
+const engine = (direct ? new Promise((r) => setTimeout(r, 900)) : Promise.resolve()).then(() => import('./box3d.js')).then((m) => { real = .12; return m.lunchbox($('#box3d'), { touch, calm, onprogress: (p) => { real = .12 + .87 * p } }) }).catch((e) => { console.error(e); return null })
 const boxes = () => { const y = scrollY, vh = innerHeight; return ids.map((id) => { const e = document.getElementById(id); return { id, a: e.offsetTop + (id === 'ask' ? 0 : e.parentNode.offsetTop), h: e.offsetHeight, e } }) }
-let B = boxes()
+let B = boxes(), paged = ''
 /** Which two scenes we are between, and how far. */
 function where(y) {
   const vh = innerHeight, ask = B[6], solidTop = $('#solid').offsetTop
-  if (y > (solidTop + ask.a) / 2) return ['ask', 'ask', 0]
+  if (paged || y > (solidTop + ask.a) / 2) return ['ask', 'ask', 0]
   for (let i = show.length - 1; i > 0; i--) { const a = B[i].a - vh * .62, b = B[i].a + vh * .3; if (y >= b) return [show[i], show[i], 0]; if (y > a) return [show[i - 1], show[i], (y - a) / (b - a)] }
   return ['top', 'top', 0]
 }
-function words(y) { const vh = innerHeight; for (const s of B) { const a = s.a, end = s.a + s.h - vh, p = s.id === 'ask' ? clamp((y - a + vh * .7) / (vh * .5)) : s.id === 'top' ? 1 : clamp((y - a + vh * .25) / (vh * .35)), q = s.id === 'ask' ? 0 : clamp((y - end + vh * .02) / (vh * (s.id === 'orders' ? .9 : .32))), o = Math.min(p, 1 - q), k = o.toFixed(2); if (s.was !== k) { s.was = k; const c = $('.copy', s.e); c.style.opacity = k; if (!calm) c.style.transform = `translateY(${((1 - p) * 34 - q * 34).toFixed(1)}px)`; s.e.classList.toggle('gone', o < .01) } } }
-/** Lines from each box to its name. */
-function leads(o) {
-  const g = $('#leads'); g.style.opacity = clamp((o - .88) / .12).toFixed(2); if (o < .88) return
-  const W = innerWidth, h = $('#stage').clientHeight, T = tall(), out = []; g.setAttribute('viewBox', `0 0 ${W} ${h}`)
-  $$('.tags li').forEach((li, i) => {
-    const side = T ? 1 : -1, c = Math.cos(L.spin ?? 0), pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => L.find('t' + (i + 1), x * .97, y * .97, .3)), p = pts.reduce((a, b) => (b[0] - a[0]) * side > 0 ? b : a), x = p[0] * W, y = p[1] * h
-    if (T) { li.style.top = (y - 0).toFixed(1) + 'px'; const r = li.getBoundingClientRect(); out.push(`<path d="M${r.left - 10} ${y}L${x + 4} ${y}"/><circle cx="${x + 4}" cy="${y}" r="3.5"/>`) }
-    else { const r = $('b', li).getBoundingClientRect(), Y = r.top + r.height / 2, X = Math.max(r.right, $('span', li).getBoundingClientRect().right) + 18, k = Math.min(x - 40, mix(X, x, .55)); out.push(`<path d="M${X} ${Y}L${k} ${Y}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="4"/>`) }
-  }); g.innerHTML = out.join('')
+function words(y) { const vh = innerHeight; for (const s of paged ? [B[6]] : B) { const a = s.a, end = s.a + s.h - vh, p = s.id === 'ask' ? clamp((y - a + vh * .7) / (vh * .5)) : s.id === 'top' ? 1 : clamp((y - a + vh * .25) / (vh * .35)), q = s.id === 'ask' ? 0 : clamp((y - end + vh * .02) / (vh * (s.id === 'orders' ? .9 : .32))), o = Math.min(p, 1 - q), k = o.toFixed(2); if (s.was !== k) { s.was = k; const c = $('.copy', s.e); c.style.opacity = k; if (!calm) c.style.transform = `translateY(${((1 - p) * 34 - q * 34).toFixed(1)}px)`; s.e.classList.toggle('gone', o < .01) } } }
+/** Which tray the lamp is on, from how far you have scrolled through the scene. -1: all of them. */
+const tray = (y) => { const vh = innerHeight, a = B[1].a + vh * .1, b = B[2].a - vh * .8; return clamp(Math.floor((y - a) / (b - a) * 4.5 - .5), -1, 3) }
+const tags = $$('.tags li'); let on = -2, litW = 0, litAt = [0, 0, 4.3]
+/** The lamp glides from tray to tray. Names on tall windows sit beside their tray. */
+function lamp(o, y, dt, p) {
+  const k = pick > 0 ? pick - 1 : o > .8 ? tray(y) : -1; if (k !== on) { on = k; tags.forEach((li, i) => li.classList.toggle('up', i === k)); tags[0].parentNode.classList.toggle('lit', k >= 0) }
+  const q = k >= 0 && p['t' + (k + 1)], e = calm || still ? 1 : 1 - Math.exp(-dt / 150); if (q) { const c = Math.cos(spin), s = Math.sin(spin), to = [q[0] * c - q[1] * s, q[0] * s + q[1] * c, q[2] + H / 2]; litAt = litAt.map((v, i) => litW < .02 ? to[i] : v + (to[i] - v) * e) }
+  const w = q ? clamp((o - .8) / .2) : 0; litW += (w - litW) * e; const go = Math.abs(w - litW) > .004 || q && Math.abs(q[2] + H / 2 - litAt[2]) > .004; if (!go) litW = w; L.lit(litAt, litW)
+  if (tall() && o > .3) { const h = $('#stage').clientHeight; tags.forEach((li, i) => { li.style.top = (L.find('t' + (i + 1), 0, 0, .3)[1] * h).toFixed(1) + 'px' }) } else if (tags[0].style.top) tags.forEach((li) => { li.style.top = '' }); return go
 }
 const head = $('header'); let lastY = 0, handW = 0, handTo = 0, handAt = [0, 0, 9]
 /* point at a tray and it slides out, once, and stays: no bounce */
 const out = [0, 0, 0, 0, 0]; let pick = -1
-const slide = (dt) => { let go = false; out.forEach((v, i) => { const to = pick === i ? 1 : 0; if (v === to) return; go = true; out[i] = Math.abs(to - v) < .003 ? to : v + (to - v) * (1 - Math.exp(-dt / 110)) }); return go }
-const bend = (p) => KEYS.forEach((k, i) => { const q = p[k]; if (!q || !out[i]) return; const c = Math.cos(spin), s = Math.sin(spin), x = -.50 * out[i], y = -.34 * out[i]; q[0] += x * c + y * s; q[1] += -x * s + y * c })
+const slide = (dt) => { let go = false; out.forEach((v, i) => { const to = (pick > 0 ? pick : on + 1) === i && i > 0 ? 1 : 0; if (v === to) return; go = true; out[i] = Math.abs(to - v) < .003 ? to : v + (to - v) * (1 - Math.exp(-dt / 110)) }); return go }
+const bend = (p) => KEYS.forEach((k, i) => { const q = p[k]; if (!q || !out[i]) return; const c = Math.cos(spin), s = Math.sin(spin), x = (tall() ? .14 : -.50) * out[i], y = -.34 * out[i]; q[0] += x * c + y * s; q[1] += -x * s + y * c })
 function frame(now) {
   awake = false; const dt = Math.min(60, now - (last || now - 16)), y = Math.max(0, scrollY); last = now
   if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y
-  words(y); const over = y > $('#solid').offsetTop - 90 && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY || y > B[6].a + B[6].h - innerHeight + 40); lastY = y }
+  words(y); const floor = paged ? 0 : $('#solid').offsetTop, over = (paged ? y > 20 : y > floor + innerHeight * .3) && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY && y > 200 || y > B[6].a + B[6].h - innerHeight + 40); lastY = y }
   if (!L) return
-  const seen = y < $('#solid').offsetTop || y > B[6].a - innerHeight; if (!seen || document.hidden) { sig = ''; last = 0; return }
+  const seen = !paged && y < floor + innerHeight * .5 || y > B[6].a - innerHeight * 1.5; if (!seen || document.hidden) { sig = ''; last = 0; return }
   const [a, b, t] = where(sm)
   if (!drag) { spinV *= Math.exp(-dt / 260); const free = a === 'top' || a === 'box'; spin += spinV * dt; const near = Math.round(spin / (Math.PI * 2)) * Math.PI * 2; if (!free || b !== a && b !== 'box') spin += (near - spin) * (1 - Math.exp(-dt / 160)); if (Math.abs(spin - near) < .0004 && !free) spin = near; if (Math.abs(spinV) < 2e-5) spinV = 0 }
   if (b !== 'box') pick = -1; const sliding = slide(dt); handW += (handTo - handW) * (1 - Math.exp(-dt / 110)); if (Math.abs(handW - handTo) < .002) handW = handTo; L.hand(handAt, handW); L.tick(dt)
-  const k = [a, b, t.toFixed(4), spin.toFixed(4), innerWidth, innerHeight].join(), resized = L.size()
-  if (k !== sig || resized || sliding) { sig = k; const p = pose(a, b, t); bend(p); L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0; leads(o); $('#shade').classList.toggle('light', o > .6); wake() }
+  const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0, shine = lamp(o, sm, dt, SCENES.box.at.reduce((r, q, i) => (r[KEYS[i]] = q, r), {})), k = [a, b, t.toFixed(4), spin.toFixed(4), innerWidth, innerHeight].join(), resized = L.size()
+  if (k !== sig || resized || sliding || shine) { sig = k; const p = pose(a, b, t); bend(p); L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); $('#shade').classList.toggle('light', o > .6); wake() }
   else if (still) { /* a picture for checking */ } else if (L.busy) { L.move(now, dt); wake() } else if (sm !== y || spinV || L.rest(2)) wake(); else last = 0
 }
 const wake = () => { if (!awake) { awake = true; requestAnimationFrame(frame) } }
 engine.then(async (e) => {
   if (e) { L = e; window.lunch = e; e.size(); const [a, b, t] = where(scrollY); e.set(pose(a, b, t)); e.move(0, 16) }
-  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat'); B = boxes(); sig = ''; awake = false; wake()
-  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); document.title += ''
+  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat') + (paged ? ' page' : ''); B = boxes(); sig = ''; awake = false; wake()
+  if (!paged && location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView()
 })
-addEventListener('scroll', wake, { passive: true }); addEventListener('visibilitychange', () => { last = 0; sig = ''; wake() }); addEventListener('resize', () => { if (root.classList.contains('loading')) outline(); B = boxes(); sig = ''; for (const s of B) s.was = null; wake() }); new ResizeObserver(() => { B = boxes(); wake() }).observe($('#solid')); document.fonts?.ready.then(() => { B = boxes(); wake() })
+addEventListener('scroll', wake, { passive: true }); addEventListener('visibilitychange', () => { last = 0; sig = ''; wake() }); addEventListener('resize', () => { if (root.classList.contains('loading')) outline(); B = boxes(); sig = ''; for (const s of B) s.was = null; wake() }); { const o = new ResizeObserver(() => { B = boxes(); wake() }); o.observe($('#solid')); o.observe($('#page')) } document.fonts?.ready.then(() => { B = boxes(); wake() })
 /* ---------- touching things ---------- */
 {
   const c = $('#stage'), hover = matchMedia('(hover: hover)').matches, scene = () => where(sm ?? scrollY)[1], h = () => c.clientHeight; let x = 0, y = 0, id = null, went = 0, turning = false
@@ -96,7 +98,7 @@ addEventListener('scroll', wake, { passive: true }); addEventListener('visibilit
   const look = (e) => {
     if (!L || calm) return null; const q = L.hit(e.clientX / innerWidth, e.clientY / h()), what = q?.what
     if (food(q)) { handAt = q.at; handTo = .16 } else handTo = 0
-    pick = scene() === 'box' && what === 'tier' ? KEYS.indexOf(q.id) : -1; $$('.tags li').forEach((li, i) => li.classList.toggle('up', pick === i + 1))
+    pick = scene() === 'box' && what === 'tier' ? KEYS.indexOf(q.id) : -1
     c.style.cursor = drag ? 'grabbing' : pick > 0 ? 'pointer' : what === 'tier' || what === 'lid' ? (scene() === 'top' ? 'grab' : 'pointer') : ''; return q
   }
   if (hover && !calm && !still) addEventListener('pointermove', (e) => { if (e.target.closest?.('#stage,main') && !e.target.closest('#solid,a,button,textarea')) look(e); else handTo = 0; if (L) wake() }, { passive: true })
@@ -107,20 +109,21 @@ addEventListener('scroll', wake, { passive: true }); addEventListener('visibilit
     const q = L.hit(e.clientX / innerWidth, e.clientY / h()); if (!q) return
     if (food(q)) L.tap(q.at); else if (scene() === 'box' && q.what === 'tier') document.getElementById(ids[KEYS.indexOf(q.id) + 1]).scrollIntoView({ behavior: 'smooth' }); else if (scene() === 'top') $('#box').scrollIntoView({ behavior: 'smooth' }) }
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.style.touchAction = 'pan-y'
-  $$('.tags li').forEach((li, i) => { li.onpointerenter = () => { pick = i + 1; wake() }; li.onpointerleave = () => { pick = -1; wake() } })
+  tags.forEach((li, i) => { li.onpointerenter = () => { pick = i + 1; wake() }; li.onpointerleave = () => { pick = -1; wake() } })
 }
 
 /* ---------- headings arrive like a cut ---------- */
+let cut = () => {}
 if (!calm) {
   const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .3 })
   const split = (n, k) => { for (const c of [...n.childNodes]) if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const e = document.createElement('span'); e.className = 'w'; e.style.setProperty('--i', k.n++); e.textContent = w; f.append(e) }); c.replaceWith(f) } else split(c, k) }
-  const go = () => $$('h1,h2').forEach((e) => { split(e, { n: 0 }); e.classList.add('cutin'); io.observe(e) }); if (still) { /* pictures for checking show the plain heading */ } else { engine.then(() => opened).then(go) }
+  cut = (r) => $$('h1,h2', r).forEach((e) => { split(e, { n: 0 }); e.classList.add('cutin'); io.observe(e) }); const go = () => cut(document); if (still) { /* pictures for checking show the plain heading */ } else { engine.then(() => opened).then(go) }
 }
 /* one lamp for the whole page: every surface was rendered twice, lit from the left and from the right, and your hand moves between the two */
 if (matchMedia('(hover: hover)').matches && !calm) {
   let near = null, ev = null, due = false
-  const lamp = () => { due = false; const el = ev.target.closest?.('.lean,a.slab,.how .slab,.proof'); root.style.setProperty('--lx', (ev.clientX / innerWidth).toFixed(3)); if (el !== near) { near?.style.setProperty('--rx', '0deg'); near?.style.setProperty('--ry', '0deg'); near?.classList.remove('near'); near = el; el?.classList.add('near') } if (!el) return; const r = el.getBoundingClientRect(), x = clamp((ev.clientX - r.left) / r.width), y = clamp((ev.clientY - r.top) / r.height), k = Math.min(1, 420 / r.width); el.style.setProperty('--ry', ((x - .5) * 18 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 14 * k).toFixed(2) + 'deg'); el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%') }
-  $('#solid').addEventListener('pointermove', (e) => { ev = e; if (!due) { due = true; requestAnimationFrame(lamp) } }, { passive: true })
+  const lamp = () => { due = false; const el = ev.target.closest?.('.lean,a.slab,.how .slab,.proof,.slides .slab'); root.style.setProperty('--lx', (ev.clientX / innerWidth).toFixed(3)); if (el !== near) { near?.style.setProperty('--rx', '0deg'); near?.style.setProperty('--ry', '0deg'); near?.classList.remove('near'); near = el; el?.classList.add('near') } if (!el) return; const r = el.getBoundingClientRect(), x = clamp((ev.clientX - r.left) / r.width), y = clamp((ev.clientY - r.top) / r.height), k = Math.min(1, 420 / r.width); el.style.setProperty('--ry', ((x - .5) * 18 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 14 * k).toFixed(2) + 'deg'); el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%') }
+  $('main').addEventListener('pointermove', (e) => { ev = e; if (!due) { due = true; requestAnimationFrame(lamp) } }, { passive: true })
 }
 
 /* ---------- the sample call ---------- */
@@ -170,7 +173,7 @@ if (matchMedia('(hover: hover)').matches && !calm) {
 
 /* ---------- what they say, what we ask back ---------- */
 {
-  const bs = $$('.asks button'), turn = (b, v) => { b.classList.toggle('on', v); const [say, ask] = $$('q', b).map((q) => q.textContent); b.setAttribute('aria-label', v ? `${say} We ask: ${ask}` : `${say} Turn over to see what we ask`) }; bs.forEach((b) => { turn(b, false); b.onclick = () => { b.used = 1; turn(b, !b.classList.contains('on')) } })
+  const bs = $$('.asks button'), turn = (b, v) => { b.classList.toggle('on', v); const { say, ask } = b.dataset; b.setAttribute('aria-label', v ? `${say} We ask: ${ask}` : `${say} Turn over to see what we ask`) }; bs.forEach((b) => { turn(b, false); b.onclick = () => { b.used = 1; turn(b, !b.classList.contains('on')) } })
   // the first one turns by itself, so you know they can
   if (!still) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!bs[1].used) turn(bs[1], true) }, 900) } }, { threshold: .6 }).observe(bs[1])
 }
@@ -190,6 +193,46 @@ $$('.grains canvas').forEach((c) => {
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !fell) { fell = true; t0 = performance.now(); start() } }, { threshold: .35 }).observe(c)
   const at = (e) => { mx = e.offsetX; my = e.offsetY; start() }, gone = () => { mx = my = -1e4; start() }; c.addEventListener('pointermove', at); c.addEventListener('pointerdown', at); for (const k of ['pointerleave', 'pointerup', 'pointercancel']) c.addEventListener(k, gone)
 })
+
+/* ---------- nine uses, as slides ---------- */
+const chat = (l) => `<div class="chat">${l.map(([w, t]) => `<p class="${w}"><span class="vh">${w === 'ai' ? 'We ask:' : 'They say:'} </span>${t}</p>`).join('')}</div>`
+const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640" height="640" alt=""${lazy ? ' loading="lazy" decoding="async"' : ''}>`
+{
+  const uses = GROUPS[1][1].map(([id]) => PAGES.get(id)), s = $('.slides'), [prev, next] = $$('.turn button'), n = uses.length; let at = 0
+  s.innerHTML = uses.map((p) => `<li><div class="slab lac">${pic(p.pic)}<div><h3>${p.name}</h3><p>${p.lead}</p>${chat(p.blocks.find((b) => b.k === 'talk').l.slice(0, 2))}<a class="line" href="#${p.id}">How we’d do it</a></div></div></li>`).join('')
+  const go = (i) => { at = clamp(i, 0, n - 1); s.scrollTo({ left: s.children[at].offsetLeft - s.children[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' }); mark() }
+  const mark = () => { $('.turn output').textContent = `${at + 1} of ${n}`; prev.disabled = !at; next.disabled = at === n - 1; [...s.children].forEach((c, i) => c.classList.toggle('here', i === at)) }
+  prev.onclick = () => go(at - 1); next.onclick = () => go(at + 1); s.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(at + d) } }
+  let t = 0; s.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const w = s.children[1].offsetLeft - s.children[0].offsetLeft; at = clamp(Math.round(s.scrollLeft / w), 0, n - 1); mark() }, 90) }, { passive: true }); mark()
+}
+
+/* ---------- the index at the bottom, and every inner page ---------- */
+$('.index').innerHTML = GROUPS.map(([g, l]) => `<nav aria-label="${g}"><h3>${g}</h3><ul>${l.map(([id, , name]) => `<li><a href="#${id}">${name}</a></li>`).join('')}</ul></nav>`).join('')
+const block = {
+  text: (b) => b.p.map((t) => `<p>${t}</p>`).join(''),
+  list: (b) => `<ul class="dots">${b.l.map((t) => `<li>${t}</li>`).join('')}</ul>`,
+  steps: (b) => `<ol class="steps">${b.l.map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join('')}</ol>`,
+  pair: (b) => `<table><thead><tr>${b.heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.l.map((r) => `<tr>${r.map((t) => `<td>${t}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
+  beads: (b) => `<div class="beads">${b.l.map(([h, t, eg, rule], i) => `<details name="bead"${i ? '' : ' open'}><summary>${h}</summary><div><p>${t}</p><q>${eg}</q><p>${rule}</p></div></details>`).join('')}</div>`,
+  more: (b) => `<ul class="more">${b.l.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul>`,
+}
+function read(p) {
+  const one = PAGES.get(p.next), two = PAGES.get(one.next), end = (q) => `<a class="slab lac" href="#${q.id}">${pic(q.pic)}<h3>${q.name}</h3><p>${q.title}</p></a>`
+  $('#page').innerHTML = `<div class="hero"><div><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.lead}</p><div class="row"><a class="btn" href="#ask" data-q="${p.q}">Ask this</a></div></div>${pic(p.pic, 0)}</div>
+  <div class="sheet">${p.blocks.map((b) => b.k === 'talk' ? `<section class="wide">${chat(b.l)}<small>A made-up call, to show how it goes.</small></section>` : `<section class="b-${b.k}"><h2>${b.h}</h2><div>${block[b.k](b)}</div></section>`).join('')}</div>
+  <nav class="next" aria-label="Read next">${end(one)}${end(two)}</nav>`
+}
+/* one address per page. Back puts you where you were. */
+const kept = new Map(), name = document.title, ghost = $('#q').placeholder; let here = location.hash, clicked = false
+function route(first) {
+  const id = location.hash.slice(1), p = PAGES.get(id), go = clicked, was = here; clicked = false; here = location.hash; if (!p && !paged) return
+  kept.set(was, scrollY); paged = p ? id : ''; root.classList.toggle('page', !!p); $('#page').hidden = !p; if (p) read(p); document.title = p ? `${p.name}: 4Lunches` : name; $('#q').placeholder = p ? p.q : ghost
+  for (const s of B) s.was = null; B = boxes(); const spot = p ? 0 : id ? B.find((s) => s.id === id)?.a ?? $('#' + id)?.getBoundingClientRect().top + scrollY : 0, to = go || first === true ? spot : kept.get(here) ?? spot
+  sm = null; sig = ''; lastY = 1e9; if (first !== true || to) scrollTo({ top: to || 0, behavior: 'instant' }); if (p && go) $('#page h1').focus({ preventScroll: true }); if (p && !still) cut($('.hero')); wake()
+}
+try { history.scrollRestoration = 'manual' } catch {}
+addEventListener('hashchange', route); if (direct) route(true)
+addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (!a || a.dataset.q || e.metaKey || e.ctrlKey) return; if (a.hash === '#index' || a.hash === '#ask' && paged) { e.preventDefault(); $(a.hash).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) } else if (a.hash === location.hash) { if (paged) { e.preventDefault(); scrollTo({ top: 0, behavior: 'instant' }) } } else clicked = true })
 
 /* ---------- anything that carries a question puts it in the box ---------- */
 addEventListener('click', (e) => { const a = e.target.closest('[data-q]'); if (!a) return; e.preventDefault(); $('#q').value = a.dataset.q; $('#ask').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) })

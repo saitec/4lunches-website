@@ -19,7 +19,7 @@ function noisePicture(size = 256) {
   }
   const t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t
 }
-const U = { uN: { value: null }, uBox: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uMir: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uMirOn: { value: 0 }, uSeed: { value: 0 }, uT: { value: 0 }, uHand: { value: new THREE.Vector4(0, 0, 0, 0) }, uTap: { value: new THREE.Vector4(0, 0, 0, 99) } }
+const U = { uN: { value: null }, uBox: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uMir: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uMirOn: { value: 0 }, uSeed: { value: 0 }, uT: { value: 0 }, uLit: { value: new THREE.Vector4(0, 0, 0, 0) }, uHand: { value: new THREE.Vector4(0, 0, 0, 0) }, uTap: { value: new THREE.Vector4(0, 0, 0, 99) } }
 /* ---------- surfaces: colour, roughness, height, as a function of where on the thing you are ---------- */
 const N3 = 'uniform sampler2D uN; float n3(vec3 p){ p*=.125; vec2 a=p.xy+p.z*vec2(.37,.71), b=p.yz+p.x*vec2(.53,.29); return (texture2D(uN,a).r+texture2D(uN,b).g)*.5; }\n'
 const NOISE = N3 + `varying vec3 vP; varying float vAO, vR;
@@ -64,7 +64,7 @@ function surface(name) {
       #endif
       vW=(modelMatrix*w_).xyz;
       ${glow || /nori|under|sesame/.test(name) ? `if(aO.z<50.){ vec3 o=(modelMatrix*vec4(aO,1.)).xyz, a=o-uHand.xyz, b=o-uTap.xyz; float e=length(b.xy), k=.62+.76*fract(aO.x*37.1+aO.y*17.7), H=uHand.w*exp(-dot(a.xy,a.xy)*13.)*exp(-a.z*a.z*9.)*k, T=.42*exp(-pow((e-2.1*uTap.w)*4.2,2.))*exp(-uTap.w*1.7)*exp(-b.z*b.z*9.)*k; vec3 off=vec3(0.,0.,H+T); vW+=off; mvPosition.xyz+=(viewMatrix*vec4(off,0.)).xyz; gl_Position=projectionMatrix*mvPosition; }` : ''}`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform vec4 uBox[5]; uniform sampler2D uMir; uniform vec2 uRes; uniform float uMirOn;\n' + NOISE + `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; uniform vec4 uLit; uniform vec4 uBox[5]; uniform sampler2D uMir; uniform vec2 uRes; uniform float uMirOn;\n' + NOISE + `
       float under(vec3 w){ float o=1.; for(int i=0;i<5;i++){ vec4 b=uBox[i]; if(b.w<.5) continue; vec2 q=abs(w.xy-b.xy)-.83; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.17, z=max(b.z,0.); o*=1.-.86*exp(-z*1.5)*(1.-smoothstep(-.12-z*.4,.10+.55+z*.9,d))*(d<0.?1.:exp(-max(d,0.)*2.6/(1.+z))); } return o; }`)
       .replace('#include <roughnessmap_fragment>', `float rough=roughness, h=0., wet=0.; ${fl ? 'wet=.35;' : ''} wetness=wet; { vec3 p=vP, c=diffuseColor.rgb; float r=vR; ${body} diffuseColor.rgb=c; bumpH=h; } float roughnessFactor=rough;`)
       .replace('void main() {', 'float bumpH=0., wetness=0.;\nvoid main() {')
@@ -82,7 +82,7 @@ function surface(name) {
         ${glow ? `reflectedLight.indirectDiffuse+=diffuseColor.rgb*${glow.toFixed(3)}*ao;` : ''}
         ${roe ? 'float core=smoothstep(.55,1.,dot(normalize(normal+vec3(.28,.30,0.)),geometryViewDir)); reflectedLight.indirectDiffuse+=(vec3(.95,.14,.006)*(.04+.30*pow(nv,3.))+vec3(1.,.26,.03)*pow(1.-nv,2.)*.22)*ao; reflectedLight.indirectDiffuse*=mix(1.,.72,core);' : ''}`)
   }
-  const old = m.onBeforeCompile; m.onBeforeCompile = (s) => { old(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${fl ? '' : '{ float e=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),3.5); vec3 N=normalize((vec4(normal,0.)*viewMatrix).xyz); outgoingLight+=vec3(.10,.26,.34)*e*saturate(N.y*.7+.35)*vAO; }'}\n#include <opaque_fragment>`) }
+  const old = m.onBeforeCompile; m.onBeforeCompile = (s) => { old(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${fl ? '' : '{ float e=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),3.5); vec3 N=normalize((vec4(normal,0.)*viewMatrix).xyz); outgoingLight+=vec3(.10,.26,.34)*e*saturate(N.y*.7+.35)*vAO; }'}\n{ vec3 a=vW-uLit.xyz; float k=smoothstep(.66,.36,abs(a.z))*(1.-smoothstep(1.5,3.2,length(a.xy))); outgoingLight*=mix(vec3(1.),mix(vec3(.15,.115,.12),vec3(1.95,1.62,1.3),k),uLit.w); }\n#include <opaque_fragment>`) }
   m.customProgramCacheKey = () => name; m.userData.name = name
   return made[name] = m
 }
@@ -216,6 +216,8 @@ export async function lunchbox(canvas, { touch = false, calm = false, onprogress
     turn(a) { spin = a },
     /** Let time pass, for a touch to run its course. */
     tick(dt) { U.uTap.value.w += dt / 1000 },
+    /** Light one place and let the rest go dark: a point, and how much. */
+    lit(p, w) { U.uLit.value.set(p[0], p[1], p[2], w) },
     tap(p) { U.uTap.value.set(p[0], p[1], p[2], 0) }, hand(p, w) { if (p) U.uHand.value.set(p[0], p[1], p[2], w); else U.uHand.value.w = w },
     get busy() { return U.uTap.value.w < 1.6 || U.uHand.value.w > .004 },
     /** What is under this spot on the page? */
