@@ -45,6 +45,11 @@ def paper():     # washi, with its long fibres
 def well():      # a compartment: lacquer rim, gold line, red floor
     put(polymesh('s',*loft([R(.012,-.02),R(0,-.01),R(0,.13),R(.008,.146),R(.020,.15),R(.060,.15),R(.070,.146),R(.074,.13),R(.078,.02),R(.095,.0)]),BLACK)); put(polymesh('l',*loft([R(.034,.149),R(.035,.1535),R(.045,.1535),R(.046,.149)]),GOLD))
     m=RED.copy(); nodes(m)[2].inputs['Base Color'].default_value=(.20,.010,.006,1); grid(m,lambda x,y:.004*soft(x,y),.094)
+def lid():       # the lid, turned over: a thick lacquer wall, the step that grips the box, a glossy red ceiling with one gold line
+    global RD; k=RD; RD=.20; Q=lambda i,z: at(rr(AX-i,AY-i,max(RD-i*.72,.05)),z)
+    put(polymesh('s',*loft([Q(.014,-.06),Q(0,-.04),Q(0,.30),Q(.006,.326),Q(.020,.340),Q(.074,.340),Q(.086,.334),Q(.092,.318),Q(.094,.232),Q(.100,.222),Q(.128,.220),Q(.134,.214),Q(.138,.196),Q(.150,.05),Q(.168,.012),Q(.200,.0)]),BLACK))
+    put(polymesh('l',*loft([Q(.040,.339),Q(.0415,.3445),Q(.0525,.3445),Q(.054,.339)]),GOLD)); put(polymesh('l2',*loft([Q(.108,.220),Q(.1095,.2245),Q(.1175,.2245),Q(.119,.220)]),GOLD))
+    m=RED.copy(); nodes(m)[2].inputs['Base Color'].default_value=(.27,.012,.007,1); grid(m,lambda x,y:.010*soft(x,y,9,(1,4)),.150); put(polymesh('l3',*loft([Q(.262,.0),Q(.263,.0115),Q(.270,.0115),Q(.271,.0)]),GOLD)); RD=k
 def tiles():     # 4 by 3, and the same again all round, so it repeats without a seam
     p=.8; g=.028; n=26; u=np.linspace(-1,1,n+1); X,Y=np.meshgrid(u,u); edge=np.clip((1-np.abs(X)**9)*(1-np.abs(Y)**9),0,1)**.42; V=[];F=[]; q=np.arange(n*(n+1)).reshape(n,n+1)[:,:-1].ravel(); quad=np.stack([q,q+1,q+n+2,q+n+1],1); k=0
     kinds={(a,b):(r7.uniform(.982,1.,2),r7.normal(0,.012,2),r7.uniform(.012,.030),r7.uniform(0,6.28,4)) for a in range(4) for b in range(3)}
@@ -58,7 +63,7 @@ def shoot(name,side):
     ls=[]
     if T: ls=[area('k',(-14,16,26),(0,0,0),9,5200,(1,.93,.85)),area('f',(18,-8,20),(0,0,0),6,1500,(1,.85,.7))]
     else:
-        s=side; ls=[area('k',(s*3.6,3.4,5.0),(s*.3,.1,0),1.5,dict(gold=210,paper=430,well=420,lacquer=480)[name],(1,.90,.78)),area('sheen',(s*1.9,1.7,9.5),(s*.9,.75,0),2.3,dict(gold=60,paper=0.01,well=60,lacquer=4.5)[name],(1,.80,.62),1.0),area('edge',(-s*4.5,-2.6,2.2),(0,0,0),1.2,70,(1,.55,.30))]
+        s=side; ls=[area('k',(s*3.6,3.4,5.0),(s*.3,.1,0),1.5,dict(gold=210,paper=430,well=420,lid=560,lacquer=480)[name],(1,.90,.78)),area('sheen',(s*1.9,1.7,9.5),(s*.9,.75,0),2.3,dict(gold=60,paper=0.01,well=60,lid=22,lacquer=4.5)[name],(1,.80,.62),1.0),area('edge',(-s*4.5,-2.6,2.2),(0,0,0),1.2,70,(1,.55,.30))]
     S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='16'; bpy.context.view_layer.use_pass_mist=True; f=f'{OUT}/k_{name}{"" if T or side<0 else "2"}'; S.render.filepath=f+'.exr'; bpy.ops.render.render(write_still=True); ch={}
     for q in OpenEXR.File(f+'.exr',separate_channels=True).parts:
         for kk,vv in q.channels.items(): ch[kk]=vv.pixels

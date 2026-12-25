@@ -1,4 +1,5 @@
 import { GROUPS, PAGES } from './pages.js'
+import { how } from './how.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, still = +new URLSearchParams(location.search).get('still')
@@ -122,41 +123,12 @@ if (!calm) {
 /* one lamp for the whole page: every surface was rendered twice, lit from the left and from the right, and your hand moves between the two */
 if (matchMedia('(hover: hover)').matches && !calm) {
   let near = null, ev = null, due = false
-  const lamp = () => { due = false; const el = ev.target.closest?.('.lean,a.slab,.how .slab,.proof,.slides .slab'); root.style.setProperty('--lx', (ev.clientX / innerWidth).toFixed(3)); if (el !== near) { near?.style.setProperty('--rx', '0deg'); near?.style.setProperty('--ry', '0deg'); near?.classList.remove('near'); near = el; el?.classList.add('near') } if (!el) return; const r = el.getBoundingClientRect(), x = clamp((ev.clientX - r.left) / r.width), y = clamp((ev.clientY - r.top) / r.height), k = Math.min(1, 420 / r.width); el.style.setProperty('--ry', ((x - .5) * 18 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 14 * k).toFixed(2) + 'deg'); el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%') }
+  const lamp = () => { due = false; const el = ev.target.closest?.('.lean,a.slab,.proof,.slides .slab'); root.style.setProperty('--lx', (ev.clientX / innerWidth).toFixed(3)); if (el !== near) { near?.style.setProperty('--rx', '0deg'); near?.style.setProperty('--ry', '0deg'); near?.classList.remove('near'); near = el; el?.classList.add('near') } if (!el) return; const r = el.getBoundingClientRect(), x = clamp((ev.clientX - r.left) / r.width), y = clamp((ev.clientY - r.top) / r.height), k = Math.min(1, 420 / r.width); el.style.setProperty('--ry', ((x - .5) * 18 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 14 * k).toFixed(2) + 'deg'); el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%') }
   $('main').addEventListener('pointermove', (e) => { ev = e; if (!due) { due = true; requestAnimationFrame(lamp) } }, { passive: true })
 }
 
-/* ---------- the sample call ---------- */
-{
-  const END = 96, shelf = `<svg viewBox="0 0 170 112" role="img" aria-label="Drawing of a shop shelf with one empty space"><rect width="170" height="112" fill="#f3dcb8"/>${[0, 1].map((r) => `<rect y="${50 + r * 52}" width="170" height="7" fill="#7a3a1c"/>` + [0, 1, 2, 3, 4, 5].map((i) => r === 0 && (i === 2 || i === 3) ? '' : `<rect x="${9 + i * 26}" y="${14 + r * 52}" width="21" height="36" rx="3" fill="${['#b81c0b', '#e08a1e', '#2f6b34'][(i + r) % 3]}"/><rect x="${12 + i * 26}" y="${24 + r * 52}" width="15" height="9" fill="#fff7ec"/>`).join('')).join('')}<rect x="61" y="13" width="47" height="36" fill="none" stroke="#b81c0b" stroke-width="2.5" stroke-dasharray="5 4"/></svg>`
-  const M = [
-    [0, 'What did you use in July?', 'The first question. Easy to answer, on purpose.', 1], [7, '“The other one. Yours got expensive.”', 'Quick and polite. First answers usually are.'], [18, 'Compared to what?', 'So it asks again.', 1],
-    [25, '…', 'Now, a long pause. Our AI waits. A person will listen to this bit again.'], [31, '“The other one was ₹15 more.”', 'So it wasn’t the price.'], [44, 'Then why the other one?', 'And again.', 1],
-    [51, '“Yours was finished.”', 'There it is.'], [62, 'Could you send me a photo?', 'We don’t take anyone’s word for it.', 1], [70, 'Look at the empty spot.', 'Her photo says the same thing.'], [82, 'Last order: June.', 'So do her orders. Every month, then nothing.'], [91, 'She never left. The shop ran out.', 'That’s the answer. It took four ways of listening to be sure.'],
-  ]
-  const lane = (k) => $(`.${k} .lane`), pos = (t) => (t / END * 100).toFixed(2) + '%'
-  for (const [t, s] of [[7, 'Yours got expensive.'], [30.8, 'The other one was ₹15 more.'], [51, 'Yours was finished.']]) lane('t-words').insertAdjacentHTML('beforeend', `<span class="bit them" data-t="${t}" style="left:${pos(t === 51 ? 54 : t)}">${s}</span>`)
-  lane('t-pics').insertAdjacentHTML('beforeend', `<span class="bit" data-t="70" style="left:${pos(66)}">${shelf}</span>`)
-  ;['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'].forEach((m, i) => lane('t-orders').insertAdjacentHTML('beforeend', `<span class="month${i > 5 ? ' no' : ''}" style="left:${7 + i * 12.2}%">${m}</span>`))
-  const cv = $('#wave'), talk = [[0, 5, .5], [7, 14, 1], [18, 23, .5], [31, 41, .8], [44, 49, .5], [51, 58, 1], [62, 67, .5], [72, 80, .7], [82, 88, .4]]
-  let t = 0, on = false, prev = 0, id = 0
-  function paint() {
-    const d = Math.min(2, devicePixelRatio), W = cv.clientWidth, h = cv.clientHeight, g = cv.getContext('2d'); if (cv.width !== (W * d | 0) || cv.height !== (h * d | 0)) { cv.width = W * d; cv.height = h * d } g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, h)
-    const n = Math.floor(W / 5); for (let i = 0; i < n; i++) { const s = i / n * END, v = talk.find((q) => s >= q[0] && s < q[1]), us = v && [0, 18, 44, 62, 82].includes(v[0]), a = v ? (.25 + .75 * Math.abs(Math.sin(i * 1.7) * Math.sin(i * .61 + 1) + .3 * Math.sin(i * 3.1))) * v[2] : .03; g.globalAlpha = s <= t ? 1 : .22; g.fillStyle = us ? '#b9853f' : '#fff7ec'; const k = Math.max(2, a * h * .74); g.fillRect(i * 5, (h - k) / 2, 2.5, k) }
-    const p = [23.6 / END * W, 30.4 / END * W]; g.globalAlpha = t > 24 ? 1 : .2; g.strokeStyle = '#ffcf8a'; g.setLineDash([4, 4]); g.lineWidth = 1.5; g.strokeRect(p[0], h * .2, p[1] - p[0], h * .6)
-  }
-  let m = -1
-  function put() {
-    const L_ = lane('t-voice'), x = L_.offsetLeft + L_.clientWidth * t / END; $('#head').style.transform = `translateX(${x}px)`; $('#seek').value = t; $('#clock').textContent = `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`
-    $$('.bit').forEach((b) => b.classList.toggle('on', t >= +b.dataset.t)); const cu = $$('.bit.them.on').pop(); $$('.bit.them').forEach((b) => b.classList.toggle('cur', b === cu)); $('.t-orders').classList.toggle('on', t >= 82); let i = 0; while (M[i + 1] && t >= M[i + 1][0]) i++
-    if (i !== m) { m = i; $('#said').textContent = M[i][1]; $('#said').style.color = M[i][3] ? 'var(--gold)' : ''; $('#note').textContent = M[i][2] } paint()
-  }
-  const step = (now) => { if (!on) return; t = Math.min(END, t + Math.min(100, now - prev) / 1000 * 3.2); prev = now; put(); if (t >= END) return play(false); id = requestAnimationFrame(step) }
-  function play(v) { on = v; $('#deck').classList.toggle('playing', v); $('#play').setAttribute('aria-label', v ? 'Pause the sample call' : 'Play the sample call'); cancelAnimationFrame(id); if (v) { if (t >= END) t = 0; prev = performance.now(); id = requestAnimationFrame(step) } }
-  let auto = true; $('#play').onclick = () => { auto = false; play(!on) }; $('#seek').oninput = (e) => { auto = false; play(false); t = +e.target.value; put() }
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && auto) { auto = false; if (calm || still) { t = 92; put() } else play(true) } else if (!e.isIntersecting && on) play(false) }, { threshold: .55 }).observe($('#tracks'))
-  new ResizeObserver(put).observe(cv); document.fonts?.ready.then(put); put()
-}
+/* ---------- how it works, and the sample call ---------- */
+how({ calm, still })
 
 /* ---------- the sample answer ---------- */
 const tabs = (bs, panel, html) => {
@@ -178,7 +150,7 @@ const tabs = (bs, panel, html) => {
 {
   const bs = $$('.asks button'), turn = (b, v) => { b.classList.toggle('on', v); const { say, ask } = b.dataset; b.setAttribute('aria-label', v ? `${say} We ask: ${ask}` : `${say} Turn over to see what we ask`) }; bs.forEach((b) => { turn(b, false); b.onclick = () => { b.used = 1; turn(b, !b.classList.contains('on')) } })
   // the first one turns by itself, so you know they can
-  if (!still) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!bs[1].used) turn(bs[1], true) }, 900) } }, { threshold: .6 }).observe(bs[1])
+  if (!still) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!bs[0].used) turn(bs[0], true) }, 900) } }, { threshold: .6 }).observe(bs[0])
 }
 
 /* ---------- a thousand grains ---------- */
@@ -210,7 +182,17 @@ const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640"
 }
 
 /* ---------- the index at the bottom, and every inner page ---------- */
-$('.index').innerHTML = GROUPS.map(([g, l]) => `<nav aria-label="${g}"><h3>${g}</h3><ul>${l.map(([id, , name]) => `<li><a href="#${id}">${name}</a></li>`).join('')}</ul></nav>`).join('')
+// the lid, turned over: six names, and whatever is lying in it
+let openLid
+{
+  const ix = $('.index'); ix.innerHTML = `<div class="names">${GROUPS.map(([g]) => `<button type="button">${g}</button>`).join('')}<p aria-hidden="true"></p></div><div class="bits">${GROUPS.map(([g, l]) => `<nav aria-label="${g}">${l.map(([id, p, name, title], i) => `<a href="#${id}" data-t="${title}" style="--i:${i}">${pic(p)}<span>${name}</span></a>`).join('')}</nav>`).join('')}</div>`
+  const bs = $$('.names button', ix), ns = $$('nav', ix), say = $('.names p', ix)
+  openLid = (g) => { const k = Math.max(0, GROUPS.findIndex(([n]) => n === g)); bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); ns.forEach((n, i) => { n.hidden = i !== k }); say.textContent = '' }
+  bs.forEach((b, i) => { b.onclick = () => openLid(GROUPS[i][0]) }); openLid(GROUPS[0][0])
+  const t = (e) => { const a = e.target.closest('a'); if (a) say.textContent = a.dataset.t }; ix.addEventListener('pointerover', t); ix.addEventListener('focusin', t)
+  // it swings down towards you as you reach it
+  const foot = $('footer'), lid = $('.lid'); if (!calm && !still) { let was = ''; const swing = () => { const k = clamp((innerHeight - foot.getBoundingClientRect().top) / (innerHeight * .62)), a = k <= 0 ? '' : ((1 - ease(k)) * -64).toFixed(1); if (a !== was) { was = a; lid.style.transform = a && +a ? `perspective(1500px) rotateX(${a}deg)` : '' } }; addEventListener('scroll', swing, { passive: true }); swing() }
+}
 const rec = (l) => `<dl class="rec">${l.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join('')}</dl>`
 const block = {
   text: (b) => b.p.map((t) => `<p>${t}</p>`).join(''),
@@ -226,6 +208,7 @@ const block = {
   more: (b) => `<ul class="more">${b.l.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul>`,
 }
 function read(p) {
+  openLid(p.group)
   const next = p.id === 'sizes' ? ['size-startup', 'size-small', 'size-mid', 'size-enterprise'] : [p.next, PAGES.get(p.next).next], end = (q) => `<a class="slab lac" href="#${q.id}">${pic(q.pic)}<h3>${q.name}</h3><p>${q.title}</p></a>`
   $('#page').innerHTML = `<div class="hero"><div><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.lead}</p><div class="row"><a class="btn" href="#ask" data-q="${p.q}">Ask away</a></div></div>${pic(p.pic, 0)}</div>
   <div class="sheet">${p.blocks.map((b) => b.k === 'talk' ? `<section class="call"><h2>A made-up call</h2><div>${chat(b.l)}</div></section>` : `<section class="b-${b.k}"><h2>${b.h}</h2><div>${block[b.k](b)}</div></section>`).join('')}</div>
