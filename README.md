@@ -8,6 +8,7 @@ The site. One Japanese lunchbox on red glazed tiles, drawn live in the browser. 
 | `pages.js` | The words on the 59 inner pages, one entry each. Add an entry and it shows up in the index at the bottom |
 | `style.css` | The look, every screen size |
 | `site.js` | Scroll scenes, loader, inner pages, slides, sample answer, the lid at the bottom, WhatsApp link |
+| `ink.js`, `ink/` | The brush strokes, drops and ink paintings behind and before every object, made by `../render/ink.py` |
 | `how.js` | The seven hands-on steps under "So how does it work?", with the sample call |
 | `box3d.js` | The live renderer: box, food, tiles, light, reflections, camera |
 | `box.json` | The Blender box, packed small. Made by `tools/export.py` from `../render/scene_final.py`, then `tools/shrink.py` |

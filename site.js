@@ -1,5 +1,6 @@
 import { GROUPS, PAGES } from './pages.js'
 import { how } from './how.js'
+import { paint, pic } from './ink.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t)
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, still = +new URLSearchParams(location.search).get('still')
@@ -171,7 +172,7 @@ $$('.grains canvas').forEach((c) => {
 
 /* ---------- the uses, as slides ---------- */
 const chat = (l) => `<div class="chat">${l.map(([w, t]) => `<p class="${w}"><span class="vh">${w === 'ai' ? 'We ask:' : 'They say:'} </span>${t}</p>`).join('')}</div>`
-const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640" height="640" alt=""${lazy ? ' loading="lazy" decoding="async"' : ''}>`
+const plain = (k) => `<img class="thing" src="kit/${k}.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><i class="ring"></i>`
 {
   const uses = GROUPS.find(([g]) => g === 'Use it to')[1].map(([id]) => PAGES.get(id)), s = $('.slides'), [prev, next] = $$('.turn button'), n = uses.length; let at = 0
   s.innerHTML = uses.map((p) => `<li><div class="slab lac">${pic(p.pic)}<div><h3>${p.name}</h3><p>${p.lead}</p>${chat(p.blocks.find((b) => b.k === 'talk').l.slice(0, 2))}<a class="line" href="#${p.id}">How we’d do it</a></div></div></li>`).join('')
@@ -181,11 +182,13 @@ const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640"
   let t = 0; s.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const w = s.children[1].offsetLeft - s.children[0].offsetLeft; at = clamp(Math.round(s.scrollLeft / w), 0, n - 1); mark() }, 90) }, { passive: true }); mark()
 }
 
+engine.then(() => opened).catch(() => {}).then(() => paint($('main'), calm || still))
+
 /* ---------- the index at the bottom, and every inner page ---------- */
 // the lid, turned over: six names, and whatever is lying in it
 let openLid
 {
-  const ix = $('.index'); ix.innerHTML = `<div class="names">${GROUPS.map(([g]) => `<button type="button">${g}</button>`).join('')}<p aria-hidden="true"></p></div><div class="bits">${GROUPS.map(([g, l]) => `<nav aria-label="${g}">${l.map(([id, p, name, title], i) => `<a href="#${id}" data-t="${title}" style="--i:${i}">${pic(p)}<span>${name}</span></a>`).join('')}</nav>`).join('')}</div>`
+  const ix = $('.index'); ix.innerHTML = `<div class="names">${GROUPS.map(([g]) => `<button type="button">${g}</button>`).join('')}<p aria-hidden="true"></p></div><div class="bits">${GROUPS.map(([g, l]) => `<nav aria-label="${g}">${l.map(([id, p, name, title], i) => `<a href="#${id}" data-t="${title}" style="--i:${i}">${plain(p)}<span>${name}</span></a>`).join('')}</nav>`).join('')}</div>`
   const bs = $$('.names button', ix), ns = $$('nav', ix), say = $('.names p', ix)
   openLid = (g) => { const k = Math.max(0, GROUPS.findIndex(([n]) => n === g)); bs.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); ns.forEach((n, i) => { n.hidden = i !== k }); say.textContent = '' }
   bs.forEach((b, i) => { b.onclick = () => openLid(GROUPS[i][0]) }); openLid(GROUPS[0][0])
@@ -213,6 +216,7 @@ function read(p) {
   $('#page').innerHTML = `<div class="hero"><div><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.lead}</p><div class="row"><a class="btn" href="#ask" data-q="${p.q}">Ask away</a></div></div>${pic(p.pic, 0)}</div>
   <div class="sheet">${p.blocks.map((b) => b.k === 'talk' ? `<section class="call"><h2>A made-up call</h2><div>${chat(b.l)}</div></section>` : `<section class="b-${b.k}"><h2>${b.h}</h2><div>${block[b.k](b)}</div></section>`).join('')}</div>
   <nav class="next" aria-label="Read next">${next.map((id) => end(PAGES.get(id))).join('')}</nav>`
+  paint($('#page'), calm || still)
   const size = p.blocks.find((b) => b.k === 'sizes'); if (size) tabs($$('.pick button'), $('#zp'), (i) => size.l.map(([n, id, a]) => `<a href="#${id}"><b>${n}</b><span>${a[i][1]}</span></a>`).join(''))
   if ($('.odds')) {
     const [a, n] = $$('.odds input'), [oa, on] = $$('.odds output'), go = () => {
