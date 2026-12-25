@@ -3,53 +3,49 @@
 <head>
 <meta charset="utf-8">
 <title>4Lunches: four ways to listen to one customer</title>
-<meta name="claude:search" content="Version B of the 4Lunches website, for an A/B test. A live 3D Japanese lunchbox opens into four ways of listening to a customer: words, voice, pictures and orders. Includes a playable sample call, the nine steps of a study, a sample answer with the calls behind it, a study label, a comparison of research methods, limits, consent and common questions.">
+<meta name="claude:search" content="Version B of the 4Lunches website, for an A/B test. A live 3D Japanese lunchbox stands in a wet red-tiled courtyard at night, with lanterns, neon and a pool you can touch. It opens into four ways of listening to a customer: words, voice, pictures and orders. Includes a playable sample call, the nine steps of a study, a sample answer with the calls behind it, a study label, a comparison of research methods, limits, consent and common questions.">
 <meta name="description" content="4Lunches phones your customers, keeps asking why, and reads the words, the voice, the photos and the orders together.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120202">
-<link rel="preload" href="fonts/just-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="box3d.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/three.core.js">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext x=%2250%22 y=%2254%22 font-size=%2288%22 text-anchor=%22middle%22 dominant-baseline=%22central%22%3E🍱%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/lunch-cut.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="box3d.js"><link rel="modulepreload" href="vendor/three.min.js"><link rel="preload" href="box.json" as="fetch" type="application/json" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.className='js loading'</script>
 </head>
 <body>
 <a class="skip" href="#ask">Skip to contact</a>
 <div id="stage" aria-hidden="true"><canvas id="box3d"></canvas><i id="shade"></i><svg id="leads"></svg><i id="dark"></i><svg id="lines"></svg></div>
-<div id="load" role="status"><span id="pct" aria-hidden="true">0</span><span>Packing your lunch</span></div>
-<header><a class="logo" href="#top">4Lunches</a><div class="links"><a href="#box">The box</a><a href="#call">A sample call</a><a href="#steps">How it runs</a><a href="#bring">Questions</a><a class="btn small" href="#ask">Ask away</a></div></header>
+<div id="load" role="status"><span id="pct" aria-hidden="true">0</span><span class="vh">Loading</span></div>
+<header><a class="logo" href="#top" aria-label="4Lunches, back to the top">🍱</a><div class="links"><a href="#box">The box</a><a href="#call">A sample call</a><a href="#steps">How it runs</a><a href="#bring">Questions</a><a class="btn small" href="#ask">Ask away</a></div></header>
 <main>
 <div id="show">
   <section class="scene" id="top"><div class="pin"><div class="copy">
     <h1>So, why did they stop buying?</h1>
     <p class="lead">Ask them. We phone your customers and keep asking why. A person checks the answer before you see it.</p>
-    <div class="row"><a class="btn" href="#ask">Ask away</a><a class="line" href="#box">What’s in the box?</a></div>
-    <p class="hint">Drag the box. It turns.</p>
+    <div class="row"><a class="btn" href="#ask">Ask away</a></div>
   </div></div></section>
   <section class="scene" id="box"><div class="pin"><div class="copy">
     <h2>Four ways to listen to one customer.</h2>
     <ol class="tags"><li><a href="#words"><b>Words</b><span>What they say</span></a></li><li><a href="#voice"><b>Voice</b><span>How they say it</span></a></li><li><a href="#pictures"><b>Pictures</b><span>What they show us</span></a></li><li><a href="#orders"><b>Orders</b><span>What they did</span></a></li></ol>
   </div></div></section>
   <section class="scene" id="words"><div class="pin"><div class="copy">
-    <p class="eye"><b>01</b> Words</p>
     <h2>First, what they say.</h2>
     <p class="lead">Our AI phones them and keeps asking why. We keep their exact words.</p>
     <dl><dt>Good for</dt><dd>The reason, the way they’d tell a friend.</dd><dt>Can’t tell you</dt><dd>How many others feel the same.</dd></dl>
   </div></div></section>
   <section class="scene" id="voice"><div class="pin"><div class="copy">
-    <p class="eye"><b>02</b> Voice</p>
     <h2>Then, how they say it.</h2>
     <p class="lead">Speed, pauses, loudness, and the second they switch language. Four small clues.</p>
     <dl><dt>Good for</dt><dd>Spotting the answer worth asking about again.</dd><dt>Can’t tell you</dt><dd>What they feel. A pause is only a pause.*</dd></dl>
     <p class="foot">*NIQ compared faces with brain readings and found <a href="https://nielseniq.com/global/en/insights/commentary/2022/about-face-the-shift-away-from-facial-coding-technology/" target="_blank" rel="noopener">almost no link (r = .07)</a>. So we don’t guess moods.</p>
   </div></div></section>
   <section class="scene" id="pictures"><div class="pin"><div class="copy">
-    <p class="eye"><b>03</b> Pictures</p>
     <h2>Now, show us.</h2>
     <p class="lead">A photo of the shelf, the bill, the pack at home. People forget to mention the obvious.</p>
     <dl><dt>Good for</dt><dd>The thing nobody thought to say.</dd><dt>Can’t tell you</dt><dd>What every other shelf looks like.</dd></dl>
   </div></div></section>
   <section class="scene" id="orders"><div class="pin"><div class="copy">
-    <p class="eye"><b>04</b> Orders</p>
     <h2>And what they did.</h2>
     <p class="lead">“I buy it every month.” Last order, June. See the gap? That’s where we start asking.</p>
     <dl><dt>Good for</dt><dd>Catching the gap between said and did.</dd><dt>Can’t tell you</dt><dd>Why. That’s what the call is for.</dd></dl>
@@ -88,13 +84,13 @@
 </section>
 
 <section class="red" id="back">
-  <div class="top"><h2>“It got expensive.” Okay, compared to what?</h2><p class="lead">What people say first, and what our AI asks back.</p></div>
+  <div class="top"><h2>“It got expensive.” Okay, compared to what?</h2><p class="lead">What people say first. Tap one to see what our AI asks back.</p></div>
   <ul class="asks">
-    <li><q>It’s fine.</q><q>What would make it good?</q><i>Too vague</i></li>
-    <li><q>It got expensive.</q><q>Compared to what?</q><i>No comparison</i></li>
-    <li><q>I switched.</q><q>What happened that day?</q><i>No moment</i></li>
-    <li><q>Everyone says it’s bad.</q><q>And when you used it?</q><i>Someone else’s story</i></li>
-    <li><q>I always buy it.</q><q>When was the last time?</q><i>Too tidy</i></li>
+    <li><button type="button" aria-label="Turn over"><q>It’s fine.</q><q>What would make it good?</q></button></li>
+    <li><button type="button" aria-label="Turn over"><q>It got expensive.</q><q>Compared to what?</q></button></li>
+    <li><button type="button" aria-label="Turn over"><q>I switched.</q><q>What happened that day?</q></button></li>
+    <li><button type="button" aria-label="Turn over"><q>Everyone says it’s bad.</q><q>And when you used it?</q></button></li>
+    <li><button type="button" aria-label="Turn over"><q>I always buy it.</q><q>When was the last time?</q></button></li>
   </ul>
 </section>
 
@@ -146,7 +142,7 @@
 
 <section class="red" id="bring">
   <div class="top"><h2>Bring one of these.</h2><p class="lead">Or bring your own. The one your team keeps arguing about is usually best.</p></div>
-  <div class="chips" role="group" aria-label="Show questions about"><button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="brand">Brand</button><button type="button" aria-pressed="false" data-k="product">Product</button><button type="button" aria-pressed="false" data-k="shop">Shops</button></div>
+  <div class="chips" role="group" aria-label="Show questions about"><button type="button" aria-pressed="true" data-k="">All</button><button type="button" aria-pressed="false" data-k="brand">Brand</button><button type="button" aria-pressed="false" data-k="product">Product</button><button type="button" aria-pressed="false" data-k="shop">Shops</button><button type="button" class="luck">Pick one for me</button></div>
   <ul class="cards"></ul>
 </section>
 
@@ -182,8 +178,7 @@
   <h2><label for="q">What do you want to ask them?</label></h2>
   <p class="lead">Write it the way you’d say it.</p>
   <textarea id="q" rows="2" placeholder="Why do they buy once and vanish?"></textarea>
-  <div class="row"><a id="send" class="btn" href="https://wa.me/919900664100" target="_blank" rel="noopener">Ask away</a><a class="line" href="tel:+919900664100">+91 99006 64100</a></div>
-  <p class="hint">Opens WhatsApp, with your question in it.</p>
+  <div class="row"><a id="send" class="btn" href="https://wa.me/919900664100" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.200c-1.500 0-3-.4-4.300-1.200l-.3-.2-2.900.8.800-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.600-6.100c-.300-.100-1.500-.700-1.700-.800-.200-.100-.400-.100-.600.100l-.800 1c-.100.200-.300.200-.500.100a6.800 6.800 0 0 1-3.400-3c-.200-.400.200-.400.700-1.300.100-.200 0-.300 0-.400l-.800-1.900c-.200-.500-.400-.400-.600-.400h-.500c-.200 0-.400.100-.700.300-.900 1-1 2.200-.200 3.600a10 10 0 0 0 4.600 4.300c1.700.700 2.400.800 3.200.600.500 0 1.500-.600 1.700-1.200.200-.600.200-1.100.100-1.200 0-.100-.200-.200-.500-.200z"/></svg>Ask away</a><a class="line" href="tel:+919900664100">+91 99006 64100</a></div>
 </div></div></section>
 </main>
 <footer><p>4Lunches, Bengaluru</p><a class="plate" href="https://shopos.ai" target="_blank" rel="noopener"><picture><source media="(max-aspect-ratio: 1/1)" srcset="plate-tall.webp" width="1100" height="882"><img src="plate-wide.webp" width="2000" height="672" alt="A ShopOS studio" loading="lazy"></picture></a><a class="line" href="#top">Back to the top</a></footer>

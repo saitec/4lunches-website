@@ -4,25 +4,24 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 /* ---------- where everything is, scene by scene ---------- */
 const H = .62, stack = [4, 3, 2, 1, 0].map((n) => [0, 0, n * H]), off = (z, i) => [7.5, 2.2, z + 1.1 + i * .05]
-const laid = [null, [-1.09, 1.09, 0], [1.09, 1.09, 0], [-1.09, -1.09, 0], [1.09, -1.09, 0]]
+const laid = [null, [-.34, .74, 0], [1.84, .74, 0], [-.34, -1.44, 0], [1.84, -1.44, 0]]
 // boxes (lid, 1, 2, 3, 4), then the camera: target height, distance, turn, tilt, sideways, up, lens. w: wide windows, t: tall ones
 const SCENES = {
-  top: { at: stack, w: [1.27, 11.6, -30, 19, .2, 0, .007], t: [1.27, 18.4, -30, 19, 0, .17, .007] },
-  box: { at: [[0, 0, 5.75], [0, 0, 4.0], [0, 0, 2.62], [0, 0, 1.3], [0, 0, 0]], w: [2.92, 18.6, -27, 24, .19, .01, .003], t: [2.9, 27, -27, 24, -.2, -.05, .003] },
-  words: { at: [off(4 * H, 0), ...stack.slice(1)], w: [2.2, 7.1, 4, 52, .215, 0, .008], t: [2.35, 15.5, 4, 52, 0, .24, .008] },
-  voice: { at: [off(4 * H, 0), off(3 * H, 1), ...stack.slice(2)], w: [1.58, 6.9, -5, 56, .215, 0, .008], t: [1.72, 15.2, -5, 56, 0, .24, .008] },
-  pictures: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), ...stack.slice(3)], w: [.98, 6.8, 9, 56, .215, 0, .01], t: [1.1, 15.2, 9, 56, 0, .24, .01] },
-  orders: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), off(H, 3), stack[4]], w: [.35, 6.7, -7, 54, .215, 0, .01], t: [.4, 15, -7, 54, 0, .24, .01] },
-  ask: { at: laid, w: [.3, 15.4, 0, 74, .2, 0, .002], t: [.3, 31, 0, 74, 0, .22, .002] },
+  top: { at: stack, w: [1.5, 13.2, -30, 9, .2, -.055, .006], t: [1.7, 21.5, -30, 9, .03, .10, .006] },
+  box: { at: [[0, 0, 5.75], [0, 0, 4.0], [0, 0, 2.62], [0, 0, 1.3], [0, 0, 0]], w: [2.92, 18.6, -12, 15, .17, .01, .003], t: [2.9, 27.5, 26, 15, -.2, -.05, .003] },
+  words: { at: [off(4 * H, 0), ...stack.slice(1)], w: [2.2, 7.1, 4, 50, .215, 0, .008], t: [2.35, 15.5, 4, 50, 0, .24, .008] },
+  voice: { at: [off(4 * H, 0), off(3 * H, 1), ...stack.slice(2)], w: [1.58, 6.9, -5, 54, .215, 0, .008], t: [1.72, 15.2, -5, 54, 0, .24, .008] },
+  pictures: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), ...stack.slice(3)], w: [.98, 6.8, 9, 54, .215, 0, .01], t: [1.1, 15.2, 9, 54, 0, .24, .01] },
+  orders: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), off(H, 3), stack[4]], w: [.35, 6.7, -7, 52, .215, 0, .01], t: [.4, 15, -7, 52, 0, .24, .01] },
+  ask: { at: laid, c: [.75, -.35, 1.8], w: [.3, 15.4, 0, 66, .2, 0, .002], t: [.3, 31, 0, 66, 0, .22, .002] },
 }
 const KEYS = ['lid', 't1', 't2', 't3', 't4'], ids = Object.keys(SCENES), show = ids.slice(0, 6)
 const tall = () => innerWidth <= innerHeight
 const cam = (a) => ({ t: [0, 0, a[0]], d: a[1], az: a[2], el: a[3], x: a[4], y: a[5], f: a[6] })
 /** Everything between scene a and scene b. Boxes lift first, then slide away. */
 function pose(a, b, t) {
-  const A = SCENES[a], B = SCENES[b], w = tall() ? 't' : 'w', p = { view: cam(A[w].map((x, i) => mix(x, B[w][i], ease(t)))) }
+  const A = SCENES[a], B = SCENES[b], w = tall() ? 't' : 'w', C = (A.c ?? [0, 0, 1]).map((x, i) => mix(x, (B.c ?? [0, 0, 1])[i], ease(t))), p = { view: cam(A[w].map((x, i) => mix(x, B[w][i], ease(t)))), board: C }; p.view.t = [C[0], C[1], p.view.t[2]]
   KEYS.forEach((k, i) => { const u = A.at[i], v = B.at[i]; if (!u || !v) return; const far = Math.abs(u[0] - v[0]) > 1, up = far ? ease(clamp(t / .45)) : ease(t), go = far ? ease(clamp((t - .12) / .88)) ** 1.5 : ease(t); const q = [mix(u[0], v[0], go), mix(u[1], v[1], go), mix(u[2], v[2], up), 0, 0, far ? -.25 * go : 0]; if (q[0] < 7.2) p[k] = q })
-  if (p.t4) { p.piece = p.t4.slice(); p.piece[0] += .364 - .546; p.piece[1] -= .4625 + .52; p.piece[2] += .29; delete p.piece }
   return p
 }
 
@@ -65,28 +64,75 @@ function leads(o) {
     else { const r = $('b', li).getBoundingClientRect(), Y = r.top + r.height / 2, X = Math.max(r.right, $('span', li).getBoundingClientRect().right) + 18, k = Math.min(x - 40, mix(X, x, .55)); out.push(`<path d="M${X} ${Y}L${k} ${Y}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="4"/>`) }
   }); g.innerHTML = out.join('')
 }
-const head = $('header'); let lastY = 0
+const head = $('header'); let lastY = 0, T = 3, handW = 0, handTo = 0, handAt = [0, 0, 9], push = 0, late = 0, frozen = false, quiet = 0
+/* the box is on springs: tap it and the trays hop, point at a tray and it slides out */
+const hz = [0, 0, 0, 0, 0], hv = [0, 0, 0, 0, 0], out = [0, 0, 0, 0, 0], outV = [0, 0, 0, 0, 0]; let pick = -1
+const hop = (k = 1) => { [4.6, 3.1, 2.1, 1.1, 0].forEach((v, i) => { hv[i] = v * k }); wake() }
+function springs(dt) {
+  let go = false; const d = Math.min(.034, dt / 1000)
+  for (let i = 4; i >= 0; i--) { if (hz[i] > 0 || hv[i] > 0) { hv[i] -= 17 * d; hz[i] += hv[i] * d; const low = i < 4 ? hz[i + 1] : 0; if (hz[i] < low) { hz[i] = low; hv[i] = Math.abs(hv[i]) > .9 ? -hv[i] * .32 : 0 } if (hz[i] > 0 || hv[i] > 0) go = true } outV[i] += ((pick === i ? 1 : 0) - out[i]) * 150 * d - outV[i] * 17 * d; out[i] += outV[i] * d; if (Math.abs(outV[i]) + Math.abs((pick === i ? 1 : 0) - out[i]) > .002) go = true }
+  return go
+}
+function bend(p, a, b) {
+  KEYS.forEach((k, i) => { const q = p[k]; if (!q) return; if (hz[i] > 0) { q[2] += hz[i]; q[3] += Math.sin(hz[i] * 5) * .05 * (i ? .5 : 1); q[4] += Math.sin(hz[i] * 4 + i) * .05 } if (out[i] > .001) { const c = Math.cos(spin), s = Math.sin(spin), x = -.50 * out[i], y = -.34 * out[i]; q[0] += x * c + y * s; q[1] += -x * s + y * c } })
+}
 function frame(now) {
-  awake = false; const dt = Math.min(120, now - (last || now - 16)); last = now; const y = scrollY
-  if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y
+  awake = false; const dt = Math.min(120, now - (last || now - 16)); const y = scrollY
+  // nothing touched for a while: the water needs only 30 pictures a second
+  const idle = now - quiet > 700; if (idle && last && now - last < 30) return wake(); last = now
+  if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; const was = sm; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y; else quiet = now
+  push += (clamp((sm - was) / dt * .9, -3.5, 3.5) - push) * .2
   words(y); const over = y > $('#solid').offsetTop - 90 && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY || y > B[6].a + B[6].h - innerHeight + 40); lastY = y }
   if (!L) return
-  const seen = y < $('#solid').offsetTop && y >= 0 || y > B[6].a - innerHeight; if (!seen) { sig = ''; return }
-  if (!drag) { spinV *= Math.exp(-dt / 260); const [a, b, t] = where(sm), free = a === 'top' || a === 'box'; spin += spinV * dt; const near = Math.round(spin / (Math.PI * 2)) * Math.PI * 2; if (!free || b !== a && b !== 'box') spin += (near - spin) * (1 - Math.exp(-dt / 160)); if (Math.abs(spin - near) < .0004 && !free) spin = near; if (Math.abs(spinV) < 2e-5) spinV = 0 }
+  const seen = y < $('#solid').offsetTop && y >= 0 || y > B[6].a - innerHeight; if (!seen || document.hidden) { sig = ''; return }
+  const [a, b, t] = where(sm)
+  if (!drag) { spinV *= Math.exp(-dt / 260); const free = a === 'top' || a === 'box'; spin += spinV * dt; const near = Math.round(spin / (Math.PI * 2)) * Math.PI * 2; if (!free || b !== a && b !== 'box') spin += (near - spin) * (1 - Math.exp(-dt / 160)); if (Math.abs(spin - near) < .0004 && !free) spin = near; if (Math.abs(spinV) < 2e-5) spinV = 0 }
   aimS = aimS.map((v, i) => { const n = v + (aim[i] - v) * (1 - Math.exp(-dt / 170)); return Math.abs(n - aim[i]) < .002 ? aim[i] : n })
-  const [a, b, t] = where(sm), k = [a, b, t.toFixed(4), spin.toFixed(4), aimS.map((v) => v.toFixed(3)), innerWidth, innerHeight].join(), resized = L.size()
-  if (k !== sig || resized) { sig = k; const p = pose(a, b, t); p.view.az += aimS[0] * 2.2; p.view.el -= aimS[1] * 1.3; L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0; leads(o); $('#shade').classList.toggle('light', o > .6); wake() }
-  else if (!still && L.rest(2)) wake()
+  if (b !== 'box') pick = -1; const springing = springs(dt); handW += (handTo - handW) * (1 - Math.exp(-dt / 110)); if (Math.abs(handW - handTo) < .002) handW = handTo; L.hand(handAt, handW)
+  if (!calm && !still) T += dt / 1000; L.tick(T, calm || still ? 0 : dt, push)
+  const k = [a, b, t.toFixed(4), spin.toFixed(4), aimS.map((v) => v.toFixed(3)), hz.map((v) => v.toFixed(3)), out.map((v) => v.toFixed(3)), innerWidth, innerHeight].join(), resized = L.size()
+  if (k !== sig || resized || springing) { sig = k; quiet = now; const p = pose(a, b, t); p.view.az += aimS[0] * 2.4; p.view.el -= aimS[1] * 1.5; bend(p); L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0; leads(o); $('#shade').classList.toggle('light', o > .6); wake() }
+  else if (still) { /* a picture for checking */ } else if (calm || frozen) { if (L.rest(2)) wake() }
+  else { L.live(L.busy || handW > .01); if (L.busy) quiet = now; late += ((dt > 58 ? 1 : 0) - late) * .08; if (late > .7) { late = 0; if (!L.lighter()) frozen = true } wake() }
 }
 const wake = () => { if (!awake) { awake = true; requestAnimationFrame(frame) } }
 engine.then(async (e) => {
   if (e) { L = e; window.lunch = e; e.size(); const [a, b, t] = where(scrollY); e.set(pose(a, b, t)); e.move(0, 16) }
-  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat'); B = boxes(); sig = ''; awake = false; wake()
+  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat'); B = boxes(); sig = ''; awake = false; wake(); if (e && !calm && !still && scrollY < innerHeight * .3) setTimeout(() => { hop(.8); spinV = -.0022 }, 700)
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); document.title += ''
 })
-addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { if (root.classList.contains('loading')) outline(); B = boxes(); sig = ''; for (const s of B) s.was = null; wake() }); new ResizeObserver(() => { B = boxes(); wake() }).observe($('#solid')); document.fonts?.ready.then(() => { B = boxes(); wake() })
-if (matchMedia('(hover: hover)').matches && !calm && !still) addEventListener('pointermove', (e) => { if (drag) return; aim = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (L) wake() }, { passive: true })
-{ const c = $('#stage'); let x = 0, id = null; c.addEventListener('pointerdown', (e) => { if (scrollY > B[1].a + innerHeight) return; drag = 1; id = e.pointerId; x = e.clientX; c.setPointerCapture(id); c.style.cursor = 'grabbing' }); c.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== id) return; const d = (e.clientX - x) * .0065; x = e.clientX; spin += d; spinV = clamp(d / 16, -.005, .005); wake() }); const up = () => { drag = 0; c.style.cursor = ''; wake() }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.style.touchAction = 'pan-y' }
+addEventListener('scroll', wake, { passive: true }); addEventListener('visibilitychange', () => { last = 0; sig = ''; wake() }); addEventListener('resize', () => { if (root.classList.contains('loading')) outline(); B = boxes(); sig = ''; for (const s of B) s.was = null; wake() }); new ResizeObserver(() => { B = boxes(); wake() }).observe($('#solid')); document.fonts?.ready.then(() => { B = boxes(); wake() })
+/* ---------- touching things ---------- */
+{
+  const c = $('#stage'), hover = matchMedia('(hover: hover)').matches, scene = () => where(sm ?? scrollY)[1], h = () => c.clientHeight; let x = 0, id = null, went = 0, wet = [99, 99], lamp = -1
+  const food = (q) => q?.what === 'tier' && q.top && !['top', 'box'].includes(scene())
+  const look = (e) => {
+    if (!L || calm) return null; const q = L.hit(e.clientX / innerWidth, e.clientY / h()), what = q?.what
+    if (what === 'water' && Math.hypot(q.at[0] - wet[0], q.at[1] - wet[1]) > .42) { wet = q.at; L.drop(q.at[0], q.at[1]) }
+    if (food(q)) { handAt = q.at; handTo = .16 } else handTo = 0
+    if (what === 'lantern' && lamp !== q.id) L.lantern(q.id, [clamp(e.movementX / 14, -1.6, 1.6) || .8, .5]); lamp = what === 'lantern' ? q.id : -1
+    pick = scene() === 'box' && what === 'tier' ? KEYS.indexOf(q.id) : -1; $$('.tags li').forEach((li, i) => li.classList.toggle('up', pick === i + 1))
+    c.style.cursor = drag ? 'grabbing' : what === 'lantern' || what === 'neon' || pick > 0 ? 'pointer' : what === 'tier' || what === 'lid' ? (scene() === 'top' ? 'grab' : 'pointer') : ''; return q
+  }
+  if (hover && !calm && !still) addEventListener('pointermove', (e) => { quiet = performance.now(); if (!drag) aim = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (e.target.closest?.('#stage,main') && !e.target.closest('#solid,a,button,textarea')) look(e); else handTo = 0; if (L) wake() }, { passive: true })
+  c.addEventListener('pointerdown', (e) => { id = e.pointerId; x = e.clientX; went = 0; if (scrollY <= B[1].a + innerHeight) { drag = 1; c.setPointerCapture(id); c.style.cursor = 'grabbing' } })
+  c.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = (e.clientX - x) * .0065; x = e.clientX; went += Math.abs(d); if (!drag || went < .03) return; spin += d; spinV = clamp(d / 16, -.005, .005); wake() })
+  const up = (e) => { if (id === null) return; id = null; drag = 0; quiet = performance.now(); wake(); if (e.type === 'pointercancel' || went > .03 || calm || !L) return
+    const q = L.hit(e.clientX / innerWidth, e.clientY / h()); if (!q) return
+    if (q.what === 'neon') L.neon(); else if (q.what === 'lantern') L.lantern(q.id, [e.clientX > innerWidth / 2 ? 3 : -3, 1.5]); else if (q.what === 'water') { L.drop(q.at[0], q.at[1]); setTimeout(() => L.drop(q.at[0], q.at[1]), 130) }
+    else if (food(q)) L.tap(q.at); else if (scene() === 'box' && q.what === 'tier') document.getElementById(ids[KEYS.indexOf(q.id) + 1]).scrollIntoView({ behavior: 'smooth' }); else if (q.what === 'tier' || q.what === 'lid') hop() }
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.style.touchAction = 'pan-y'
+  $$('.tags li').forEach((li, i) => { li.onpointerenter = () => { pick = i + 1; quiet = performance.now(); wake() }; li.onpointerleave = () => { pick = -1; wake() } })
+}
+
+/* ---------- headings arrive like a cut ---------- */
+if (!calm) {
+  const io = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .3 })
+  const split = (n, k) => { for (const c of [...n.childNodes]) if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const e = document.createElement('span'); e.className = 'w'; e.style.setProperty('--i', k.n++); e.textContent = w; f.append(e) }); c.replaceWith(f) } else split(c, k) }
+  const go = () => $$('h1,h2').forEach((e) => { split(e, { n: 0 }); e.classList.add('cutin'); io.observe(e) }); if (still) { /* pictures for checking show the plain heading */ } else { engine.then(() => opened).then(go) }
+}
+/* cards lean towards you */
+if (matchMedia('(hover: hover)').matches && !calm) $('#solid').addEventListener('pointermove', (e) => { const el = e.target.closest('.cards button,.nutri,.proof'); if (el !== tilted) { tilted?.style.setProperty('--rx', '0deg'); tilted?.style.setProperty('--ry', '0deg'); tilted = el } if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 11 + 'deg'); el.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 9 + 'deg') }, { passive: true }); var tilted
 
 /* ---------- the sample call ---------- */
 {
@@ -133,13 +179,27 @@ if (matchMedia('(hover: hover)').matches && !calm && !still) addEventListener('p
   bs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + 4) % 4; pick(n); bs[n].focus() } } }); pick(0)
 }
 
+/* ---------- what they say, what we ask back ---------- */
+{
+  const bs = $$('.asks button'), turn = (b, v) => { b.classList.toggle('on', v); const [say, ask] = $$('q', b).map((q) => q.textContent); b.setAttribute('aria-label', v ? `${say} We ask: ${ask}` : `${say} Turn over to see what we ask`) }; bs.forEach((b) => { turn(b, false); b.onclick = () => { b.used = 1; turn(b, !b.classList.contains('on')) } })
+  // the first one turns by itself, so you know they can
+  if (!still) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!bs[1].used) turn(bs[1], true) }, 900) } }, { threshold: .6 }).observe(bs[1])
+}
+
 /* ---------- a thousand grains ---------- */
+// they fall in when you get there, and get out of the way of your finger
 $$('.grains canvas').forEach((c) => {
-  const N = +c.dataset.n, paint = () => {
-    const d = Math.min(2, devicePixelRatio), W = c.clientWidth, h = c.clientHeight; if (!W) return; c.width = W * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d); let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647
-    const cols = 40, rows = 25, p = W * .035, w = (W - 2 * p) / cols, k = (h - 2 * p) / rows, order = Array.from({ length: 1000 }, (_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map((q) => q[1]), gold = new Set(order.slice(0, N))
-    for (const pass of [0, 1]) for (let i = 0; i < 1000; i++) { const x = p + (i % cols + .5) * w + (r() - .5) * w * .4, y = p + ((i / cols | 0) + .5) * k + (r() - .5) * k * .4, a = r() * Math.PI; if (gold.has(i) !== !!pass) continue; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = pass ? '#ffc65c' : '#fff7ec'; g.globalAlpha = pass ? 1 : .3; g.beginPath(); g.ellipse(0, 0, w * .47, w * .2, 0, 0, 7); g.fill(); g.restore() }
-  }; new ResizeObserver(paint).observe(c)
+  const N = +c.dataset.n, n = 1000, X = new Float32Array(n), Y = new Float32Array(n), HX = new Float32Array(n), HY = new Float32Array(n), VX = new Float32Array(n), VY = new Float32Array(n), A = new Float32Array(n), G = new Uint8Array(n), D = new Float32Array(n)
+  let W = 0, h = 0, w = 0, fell = calm || !!still, on = false, seen = false, t0 = 0, last = 0, mx = -1e4, my = -1e4; const g = c.getContext('2d')
+  { let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647; Array.from({ length: n }, (_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).slice(0, N).forEach((q) => { G[q[1]] = 1 }); for (let i = 0; i < n; i++) { HX[i] = .035 + ((i % 40 + .5) / 40 + (r() - .5) * .010) * .93; HY[i] = .05 + (((i / 40 | 0) + .5) / 25 + (r() - .5) * .016) * .90; A[i] = r() * Math.PI; D[i] = r() * .5 + (1 - (i / 40 | 0) / 25) * .5 } }
+  const paint = () => { const d = Math.min(2, devicePixelRatio); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, h); g.lineCap = 'round'; g.lineWidth = w * .4; for (const k of [0, 1]) { g.strokeStyle = k ? '#ffc65c' : 'rgb(255 247 236/.32)'; g.beginPath(); for (let i = 0; i < n; i++) if (G[i] === k) { const a = A[i] + VX[i] * .02, x = Math.cos(a) * w * .28, y = Math.sin(a) * w * .28; g.moveTo(X[i] - x, Y[i] - y); g.lineTo(X[i] + x, Y[i] + y) } g.stroke() } }
+  const step = (now) => { const dt = Math.min(.034, (now - last) / 1000); last = now; let go = false; const R = w * 4.2, t = (now - t0) / 1000
+    for (let i = 0; i < n; i++) { if (t < D[i]) { go = true; continue } const dx = X[i] - mx, dy = Y[i] - my, q = Math.hypot(dx, dy); if (q < R) { const f = (1 - q / R) * 5200 / (q + 1); VX[i] += dx * f * dt; VY[i] += dy * f * dt } VX[i] += ((HX[i] * W - X[i]) * 90 - VX[i] * 11) * dt; VY[i] += ((HY[i] * h - Y[i]) * 90 - VY[i] * 11) * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt; if (Math.abs(VX[i]) + Math.abs(VY[i]) > 1.5) go = true }
+    paint(); on = go && seen; if (on) requestAnimationFrame(step) }
+  const start = () => { if (on || calm || still) return; on = true; last = performance.now(); requestAnimationFrame(step) }
+  new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio); W = c.clientWidth; h = c.clientHeight; if (!W) return; w = W * .93 / 40; c.width = W * d; c.height = h * d; for (let i = 0; i < n; i++) { X[i] = HX[i] * W; Y[i] = fell ? HY[i] * h : -20 } paint() }).observe(c)
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !fell) { fell = true; t0 = performance.now(); start() } }, { threshold: .35 }).observe(c)
+  const at = (e) => { mx = e.offsetX; my = e.offsetY; start() }, gone = () => { mx = my = -1e4; start() }; c.addEventListener('pointermove', at); c.addEventListener('pointerdown', at); for (const k of ['pointerleave', 'pointerup', 'pointercancel']) c.addEventListener(k, gone)
 })
 
 /* ---------- questions to bring ---------- */
@@ -150,7 +210,7 @@ $$('.grains canvas').forEach((c) => {
     ['product', 'Why once, and never again?', 'One-time buyers', 'What happened after the box opened'], ['brand', 'Did they get the ad?', 'People who saw it', 'What they thought it said'], ['shop', 'Why is this city slower?', 'Buyers and shops in that city', 'What’s different there'],
   ]
   const ul = $('.cards'), fill = (k) => { ul.innerHTML = Q.filter((q) => !k || q[0] === k).map((q) => `<li><button type="button" data-q="${q[1]}"><b>${q[1]}</b><span><em>We call</em> ${q[2][0].toLowerCase() + q[2].slice(1)}</span><span><em>You get</em> ${q[3][0].toLowerCase() + q[3].slice(1)}</span></button></li>`).join('') }; fill('')
-  $('.chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $$('.chips button').forEach((x) => x.setAttribute('aria-pressed', x === b)); fill(b.dataset.k) }
+  $('.chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'luck') { const l = $$('button', ul); return l[Math.random() * l.length | 0].click() } $$('.chips button:not(.luck)').forEach((x) => x.setAttribute('aria-pressed', x === b)); fill(b.dataset.k) }
   ul.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('#q').value = b.dataset.q; $('#ask').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) }
 }
 $('#send').onclick = (e) => { const q = $('#q').value.trim(); if (!q) { e.preventDefault(); $('#q').focus(); return } e.currentTarget.href = `https://wa.me/919900664100?text=${encodeURIComponent(q)}` }
