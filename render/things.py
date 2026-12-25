@@ -85,8 +85,8 @@ def pin(e):      # hard enamel, brass walls: a lapel pin
     _b.context.view_layer.update(); B=np.array([q.matrix_world@Vector(c_) for q in cs for c_ in q.bound_box]); lo_,hi=B.min(0),B.max(0); k=1.42/(hi[0]-lo_[0])
     for q in cs: q.data.extrude=.006/k; q.parent=e; q.scale=[s*k for s in q.scale]; q.location=((q.location[0]-(lo_[0]+hi[0])/2)*k,(q.location[1]-(lo_[1]+hi[1])/2)*k+.0,.050)
     e.rotation_euler=(0,0,0); return 2.2,0,70
-exec(open('more.py').read())
-ALL=dict(**MORE,onigiri=onigiri,nigiri=nigiri_,gunkan=gunkan,tamago=tamago,roots=roots,maki=maki,handset=handset,picked=picked,loupe=loupe,bell=bell,closed=closed,hanko=hanko,pin=pin)
+exec(open('more.py').read()); exec(open('most.py').read())
+ALL=dict(**MORE,**MOST,onigiri=onigiri,nigiri=nigiri_,gunkan=gunkan,tamago=tamago,roots=roots,maki=maki,handset=handset,picked=picked,loupe=loupe,bell=bell,closed=closed,hanko=hanko,pin=pin)
 setup(PX,PX,SPP); S.render.film_transparent=True; S.cycles.max_bounces=10; S.cycles.transmission_bounces=8; S.cycles.film_transparent_glass=True; S.render.use_motion_blur=False; S.render.use_persistent_data=False
 bounce=put(polymesh('bounce',[(-9,-9,-1.1),(9,-9,-1.1),(9,9,-1.1),(-9,9,-1.1)],[(0,1,2,3)],mat('bounce',(.5,.03,.012),.6),False)); bounce.visible_camera=False
 S.render.image_settings.media_type='MULTI_LAYER_IMAGE'; S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth='16'; bpy.context.view_layer.use_pass_mist=True

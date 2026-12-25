@@ -74,7 +74,7 @@ const bend = (p) => KEYS.forEach((k, i) => { const q = p[k]; if (!q || !out[i]) 
 function frame(now) {
   awake = false; const dt = Math.min(60, now - (last || now - 16)), y = Math.max(0, scrollY); last = now
   if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y
-  words(y); const floor = paged ? 0 : $('#solid').offsetTop, over = (paged ? y > 20 : y > floor + innerHeight * .3) && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY && y > 200 || y > B[6].a + B[6].h - innerHeight + 40); lastY = y }
+  words(y); const floor = paged ? 0 : $('#solid').offsetTop, over = (paged ? y > 20 : y > floor + innerHeight * .3) && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY && y > 200 || y > B[6].a + B[6].h - innerHeight + 40); lastY = y } $('#shade').classList.toggle('deep', y > B[6].a + B[6].h - innerHeight * .98)
   if (!L) return
   const seen = !paged && y < floor + innerHeight * .5 || y > B[6].a - innerHeight * 1.5; if (!seen || document.hidden) { sig = ''; last = 0; return }
   const [a, b, t] = where(sm)
@@ -130,12 +130,12 @@ if (matchMedia('(hover: hover)').matches && !calm) {
 {
   const END = 96, shelf = `<svg viewBox="0 0 170 112" role="img" aria-label="Drawing of a shop shelf with one empty space"><rect width="170" height="112" fill="#f3dcb8"/>${[0, 1].map((r) => `<rect y="${50 + r * 52}" width="170" height="7" fill="#7a3a1c"/>` + [0, 1, 2, 3, 4, 5].map((i) => r === 0 && (i === 2 || i === 3) ? '' : `<rect x="${9 + i * 26}" y="${14 + r * 52}" width="21" height="36" rx="3" fill="${['#b81c0b', '#e08a1e', '#2f6b34'][(i + r) % 3]}"/><rect x="${12 + i * 26}" y="${24 + r * 52}" width="15" height="9" fill="#fff7ec"/>`).join('')).join('')}<rect x="61" y="13" width="47" height="36" fill="none" stroke="#b81c0b" stroke-width="2.5" stroke-dasharray="5 4"/></svg>`
   const M = [
-    [0, 'Why did you stop?', 'The first question. Short on purpose.', 1], [7, '“It got expensive.”', 'Quick and polite. First answers usually are.'], [18, 'Compared to what?', 'So it asks again.', 1],
+    [0, 'What did you use in July?', 'The first question. Easy to answer, on purpose.', 1], [7, '“The other one. Yours got expensive.”', 'Quick and polite. First answers usually are.'], [18, 'Compared to what?', 'So it asks again.', 1],
     [25, '…', 'Now, a long pause. Our AI waits. A person will listen to this bit again.'], [31, '“The other one was ₹15 more.”', 'So it wasn’t the price.'], [44, 'Then why the other one?', 'And again.', 1],
-    [51, '“Yours wasn’t there.”', 'There it is.'], [62, 'Could you send me a photo?', 'We don’t take anyone’s word for it.', 1], [70, 'Look at the empty spot.', 'Her photo says the same thing.'], [82, 'Last order: June.', 'So do her orders. Every month, then nothing.'], [91, 'She never left. The shop ran out.', 'That’s the answer. It took four ways of listening to be sure.'],
+    [51, '“Yours was finished.”', 'There it is.'], [62, 'Could you send me a photo?', 'We don’t take anyone’s word for it.', 1], [70, 'Look at the empty spot.', 'Her photo says the same thing.'], [82, 'Last order: June.', 'So do her orders. Every month, then nothing.'], [91, 'She never left. The shop ran out.', 'That’s the answer. It took four ways of listening to be sure.'],
   ]
   const lane = (k) => $(`.${k} .lane`), pos = (t) => (t / END * 100).toFixed(2) + '%'
-  for (const [t, s] of [[7, 'It got expensive.'], [30.8, 'The other one was ₹15 more.'], [51, 'Yours wasn’t there.']]) lane('t-words').insertAdjacentHTML('beforeend', `<span class="bit them" data-t="${t}" style="left:${pos(t === 51 ? 54 : t)}">${s}</span>`)
+  for (const [t, s] of [[7, 'Yours got expensive.'], [30.8, 'The other one was ₹15 more.'], [51, 'Yours was finished.']]) lane('t-words').insertAdjacentHTML('beforeend', `<span class="bit them" data-t="${t}" style="left:${pos(t === 51 ? 54 : t)}">${s}</span>`)
   lane('t-pics').insertAdjacentHTML('beforeend', `<span class="bit" data-t="70" style="left:${pos(66)}">${shelf}</span>`)
   ;['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'].forEach((m, i) => lane('t-orders').insertAdjacentHTML('beforeend', `<span class="month${i > 5 ? ' no' : ''}" style="left:${7 + i * 12.2}%">${m}</span>`))
   const cv = $('#wave'), talk = [[0, 5, .5], [7, 14, 1], [18, 23, .5], [31, 41, .8], [44, 49, .5], [51, 58, 1], [62, 67, .5], [72, 80, .7], [82, 88, .4]]
@@ -159,16 +159,19 @@ if (matchMedia('(hover: hover)').matches && !calm) {
 }
 
 /* ---------- the sample answer ---------- */
+const tabs = (bs, panel, html) => {
+  const pick = (i) => { bs.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); panel.setAttribute('aria-labelledby', bs[i].id); panel.innerHTML = html(i) }
+  bs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + bs.length) % bs.length; pick(n); bs[n].focus() } } }); pick(0)
+}
 {
   const R = [
-    ['The shop ran out', 21, [['Yours wasn’t there, so I took the one next to it.', 'Call 07, at 1:51'], ['Went twice. Third time I stopped looking.', 'Call 22, at 2:14'], ['He said it’ll come Monday. Which Monday?', 'Call 31, at 0:58']], 'Fix this first. Nobody here wanted to leave.'],
+    ['The shop ran out', 21, [['Yours was finished. He gave me the one next to it.', 'Call 07, at 1:51'], ['Went twice. Third time I stopped looking.', 'Call 22, at 2:14'], ['He said it’ll come Monday. Which Monday?', 'Call 31, at 0:58']], 'Fix this first. Nobody here wanted to leave.'],
     ['Didn’t recognise the new pack', 9, [['I thought it was a copy.', 'Call 12, at 1:20'], ['My mother sends me to get the blue one. There’s no blue one now.', 'Call 18, at 3:02']], 'They’re still looking for the old one.'],
     ['Found something cheaper', 6, [['Same thing, ten rupees less. You’d do it too.', 'Call 04, at 1:09'], ['There was an offer on the app.', 'Call 27, at 0:47']], 'Real, but small. Everyone in the room thought it was this.'],
     ['Something else', 4, [['We moved. The new place has a different shop.', 'Call 35, at 2:40'], ['My daughter doesn’t like it any more.', 'Call 16, at 1:33']], 'No pattern here. We left it that way.'],
   ]
-  const box = $('.reasons'); box.innerHTML = R.map((r, i) => `<button class="slab pap" type="button" role="tab" id="r${i}" aria-controls="proof" style="--k:${r[1] / 21}"><i></i><span>${r[0]}</span><b>${r[1]} of 40</b></button>`).join(''); const bs = $$('button', box)
-  const pick = (i) => { bs.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); $('#proof').setAttribute('aria-labelledby', 'r' + i); $('#proof').innerHTML = R[i][2].map(([q, s]) => `<div><q>${q}</q><small>${s}</small></div>`).join('') + `<p>${R[i][3]}</p>` }
-  bs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + 4) % 4; pick(n); bs[n].focus() } } }); pick(0)
+  const box = $('.reasons'); box.innerHTML = R.map((r, i) => `<button class="slab pap" type="button" role="tab" id="r${i}" aria-controls="proof" style="--k:${r[1] / 40}"><i></i><span>${r[0]}</span><b>${r[1]} of 40</b></button>`).join(''); const bs = $$('button', box)
+  tabs(bs, $('#proof'), (i) => R[i][2].map(([q, s]) => `<div><q>${q}</q><small>${s}</small></div>`).join('') + `<p>${R[i][3]}</p>`)
 }
 
 /* ---------- what they say, what we ask back ---------- */
@@ -194,11 +197,11 @@ $$('.grains canvas').forEach((c) => {
   const at = (e) => { mx = e.offsetX; my = e.offsetY; start() }, gone = () => { mx = my = -1e4; start() }; c.addEventListener('pointermove', at); c.addEventListener('pointerdown', at); for (const k of ['pointerleave', 'pointerup', 'pointercancel']) c.addEventListener(k, gone)
 })
 
-/* ---------- nine uses, as slides ---------- */
+/* ---------- the uses, as slides ---------- */
 const chat = (l) => `<div class="chat">${l.map(([w, t]) => `<p class="${w}"><span class="vh">${w === 'ai' ? 'We ask:' : 'They say:'} </span>${t}</p>`).join('')}</div>`
 const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640" height="640" alt=""${lazy ? ' loading="lazy" decoding="async"' : ''}>`
 {
-  const uses = GROUPS[1][1].map(([id]) => PAGES.get(id)), s = $('.slides'), [prev, next] = $$('.turn button'), n = uses.length; let at = 0
+  const uses = GROUPS.find(([g]) => g === 'Use it to')[1].map(([id]) => PAGES.get(id)), s = $('.slides'), [prev, next] = $$('.turn button'), n = uses.length; let at = 0
   s.innerHTML = uses.map((p) => `<li><div class="slab lac">${pic(p.pic)}<div><h3>${p.name}</h3><p>${p.lead}</p>${chat(p.blocks.find((b) => b.k === 'talk').l.slice(0, 2))}<a class="line" href="#${p.id}">How we’d do it</a></div></div></li>`).join('')
   const go = (i) => { at = clamp(i, 0, n - 1); s.scrollTo({ left: s.children[at].offsetLeft - s.children[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' }); mark() }
   const mark = () => { $('.turn output').textContent = `${at + 1} of ${n}`; prev.disabled = !at; next.disabled = at === n - 1; [...s.children].forEach((c, i) => c.classList.toggle('here', i === at)) }
@@ -208,19 +211,35 @@ const pic = (k, lazy = 1) => `<img class="thing" src="kit/${k}.webp" width="640"
 
 /* ---------- the index at the bottom, and every inner page ---------- */
 $('.index').innerHTML = GROUPS.map(([g, l]) => `<nav aria-label="${g}"><h3>${g}</h3><ul>${l.map(([id, , name]) => `<li><a href="#${id}">${name}</a></li>`).join('')}</ul></nav>`).join('')
+const rec = (l) => `<dl class="rec">${l.map(([h, t]) => `<div><dt>${h}</dt><dd>${t}</dd></div>`).join('')}</dl>`
 const block = {
   text: (b) => b.p.map((t) => `<p>${t}</p>`).join(''),
   list: (b) => `<ul class="dots">${b.l.map((t) => `<li>${t}</li>`).join('')}</ul>`,
   steps: (b) => `<ol class="steps">${b.l.map(([h, t]) => `<li><h3>${h}</h3><p>${t}</p></li>`).join('')}</ol>`,
-  pair: (b) => `<table><thead><tr>${b.heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.l.map((r) => `<tr>${r.map((t) => `<td>${t}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
+  pair: (b) => `<table${/^They (say|ask)/.test(b.heads[0]) ? ' class="gloss"' : ''}><thead><tr>${b.heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b.l.map((r) => `<tr>${r.map((t) => `<td>${t}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
   beads: (b) => `<div class="beads">${b.l.map(([h, t, eg, rule], i) => `<details name="bead"${i ? '' : ' open'}><summary>${h}</summary><div><p>${t}</p><q>${eg}</q><p>${rule}</p></div></details>`).join('')}</div>`,
+  chain: (b) => `<ol class="chain">${b.l.map(([h, t, go]) => `<li><h3>${h}</h3><p>${t}</p>${go ? `<i>${go}</i>` : ''}</li>`).join('')}</ol>`,
+  bars: (b) => `<ul class="bars">${b.l.map(([h, n]) => `<li style="--v:${n / (b.of || Math.max(...b.l.map((x) => x[1])))}"><span>${h}</span><b>${n}</b><i></i></li>`).join('')}</ul><small>${b.note}</small>`,
+  card: (b) => `${rec(b.l)}<small>${b.note}</small>`,
+  sizes: (b) => `<div class="pick" role="tablist" aria-label="${b.h}">${b.l[0][2].map(([q], i) => `<button type="button" role="tab" id="z${i}" aria-controls="zp">${q}</button>`).join('')}</div><div id="zp" role="tabpanel" aria-live="polite"></div>`,
+  odds: (b) => `<p>${b.p[0]}</p><div class="odds"><label for="share">Customers who have the reason<output></output><input id="share" type="range" min="2" max="50" value="10"></label><label for="calls">Calls<output></output><input id="calls" type="range" min="5" max="60" value="15"></label><p class="odd" aria-live="polite"><b></b><span></span></p></div><p>${b.p[1]}</p>`,
   more: (b) => `<ul class="more">${b.l.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ul>`,
 }
 function read(p) {
-  const one = PAGES.get(p.next), two = PAGES.get(one.next), end = (q) => `<a class="slab lac" href="#${q.id}">${pic(q.pic)}<h3>${q.name}</h3><p>${q.title}</p></a>`
-  $('#page').innerHTML = `<div class="hero"><div><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.lead}</p><div class="row"><a class="btn" href="#ask" data-q="${p.q}">Ask this</a></div></div>${pic(p.pic, 0)}</div>
-  <div class="sheet">${p.blocks.map((b) => b.k === 'talk' ? `<section class="wide">${chat(b.l)}<small>A made-up call, to show how it goes.</small></section>` : `<section class="b-${b.k}"><h2>${b.h}</h2><div>${block[b.k](b)}</div></section>`).join('')}</div>
-  <nav class="next" aria-label="Read next">${end(one)}${end(two)}</nav>`
+  const next = p.id === 'sizes' ? ['size-startup', 'size-small', 'size-mid', 'size-enterprise'] : [p.next, PAGES.get(p.next).next], end = (q) => `<a class="slab lac" href="#${q.id}">${pic(q.pic)}<h3>${q.name}</h3><p>${q.title}</p></a>`
+  $('#page').innerHTML = `<div class="hero"><div><h1 tabindex="-1">${p.title}</h1><p class="lead">${p.lead}</p><div class="row"><a class="btn" href="#ask" data-q="${p.q}">Ask away</a></div></div>${pic(p.pic, 0)}</div>
+  <div class="sheet">${p.blocks.map((b) => b.k === 'talk' ? `<section class="call"><h2>A made-up call</h2><div>${chat(b.l)}</div></section>` : `<section class="b-${b.k}"><h2>${b.h}</h2><div>${block[b.k](b)}</div></section>`).join('')}</div>
+  <nav class="next" aria-label="Read next">${next.map((id) => end(PAGES.get(id))).join('')}</nav>`
+  const size = p.blocks.find((b) => b.k === 'sizes'); if (size) tabs($$('.pick button'), $('#zp'), (i) => size.l.map(([n, id, a]) => `<a href="#${id}"><b>${n}</b><span>${a[i][1]}</span></a>`).join(''))
+  if ($('.odds')) {
+    const [a, n] = $$('.odds input'), [oa, on] = $$('.odds output'), go = () => {
+      const hit = 100 * (1 - (1 - a.value / 100) ** n.value)
+      oa.textContent = `${a.value} in 100`; on.textContent = n.value; $('.odd b').textContent = hit > 99.4 ? 'over 99%' : `${Math.round(hit)}%`
+      $('.odd span').textContent = hit < 60 ? 'A coin toss, or worse. Call more people.' : hit < 90 ? 'Decent. You might still miss it.' : 'You’d almost surely hear it at least once.'
+      for (const i of [a, n]) i.style.setProperty('--at', (i.value - i.min) / (i.max - i.min))
+    }
+    a.oninput = n.oninput = go; go()
+  }
 }
 /* one address per page. Back puts you where you were. */
 const kept = new Map(), name = document.title, ghost = $('#q').placeholder; let here = location.hash, clicked = false
