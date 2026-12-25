@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>4Lunches: four ways to listen to one customer</title>
-<meta name="claude:search" content="The 4Lunches website. A live 3D Japanese lunchbox opens into four ways of listening to a customer: words, voice, pictures and orders. Below it: brands, how it works, a playable made-up sample call, nine uses, a sample answer, who checks the AI, common questions. Thirty-two inner pages cover the method, what a finding is made of, why we call, how questions are written, uses, jobs and sectors. A WhatsApp link asks your own question.">
+<meta name="claude:search" content="The 4Lunches website. A live 3D Japanese lunchbox opens into four ways of listening to a customer: words, voice, pictures and orders. Below it: brands, how it works, a playable made-up sample call, twelve uses, a sample answer, four company sizes, who checks the AI, common questions. Fifty-nine inner pages cover the method, the ontology, sampling maths, bias, data quality, consent, startups to enterprises, uses, jobs and sectors. A WhatsApp link asks your own question.">
 <meta name="description" content="4Lunches phones your customers, keeps asking why, and reads the words, the voice, the photos and the orders together.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120202">
@@ -16,12 +16,12 @@
 <a class="skip" href="#ask">Skip to contact</a>
 <div id="stage" aria-hidden="true"><canvas id="box3d"></canvas><i id="shade"></i><i id="dark"></i><svg id="lines"></svg></div>
 <div id="load" role="status"><span id="pct" aria-hidden="true">0</span><span class="vh">Loading</span></div>
-<header><a class="logo" href="#top" aria-label="4Lunches, back to the top">🍱</a><div class="links"><a href="#method">The method</a><a href="#uses">Uses</a><a href="#why">Why we call</a><a href="#call">A sample call</a><a class="menu" href="#index">Menu</a><a class="btn small" href="#ask">Ask away</a></div></header>
+<header><a class="logo" href="#top" aria-label="4Lunches, back to the top">🍱</a><div class="links"><a href="#method">The method</a><a href="#uses">Uses</a><a href="#why">Why we call</a><a href="#size">Your size</a><a class="menu" href="#index">Menu</a><a class="btn small" href="#ask">Ask away</a></div></header>
 <main>
 <div id="show">
   <section class="scene" id="top"><div class="pin"><div class="copy">
     <h1>So, why did they stop buying?</h1>
-    <p class="lead">Ask them. We phone your customers and keep asking why. A person checks the answer before you see it.</p>
+    <p class="lead">Ask them. Our AI phones your customers and keeps asking why. A person checks the answer before you see it.</p>
     <div class="row"><a class="btn" href="#ask">Ask away</a></div>
   </div></div></section>
   <section class="scene" id="box"><div class="pin"><div class="copy">
@@ -42,7 +42,7 @@
   </div></div></section>
   <section class="scene" id="orders"><div class="pin"><div class="copy">
     <h2>And what they did.</h2>
-    <p class="lead">“I buy it every month.” Last order, June. See the gap? That’s where we start asking.</p>
+    <p class="lead">“I buy it every month.” So where’s July? See the gap? That’s where we start asking.</p>
   </div></div></section>
 </div>
 
@@ -57,9 +57,21 @@
     <li class="slab lac"><div><h3>You bring one question</h3><p>The one your team keeps arguing about. If the answer won’t change what you do, we’ll say so and you can keep your money.</p><a class="line" href="#method">See all ten steps</a></div><img class="thing" src="kit/closed.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
     <li class="slab lac"><div><h3>We pick who to call</h3><p>From your list, by chance. So nobody gets to pick the happy ones.</p><a class="line" href="#people">Who we call</a></div><img class="thing" src="kit/picked.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
     <li class="slab lac"><div><h3>Our AI calls them</h3><p>It says it’s an AI and asks if now is okay. Then it asks why. And why again.</p><a class="line" href="#the-call">What they hear</a></div><img class="thing" src="kit/handset.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
-    <li class="slab lac"><div><h3>A person checks it</h3><p>They go back to the recording before you see a word. If our question pushed, the answer goes in the bin.</p><a class="line" href="#who-checks">What gets thrown out</a></div><img class="thing" src="kit/loupe.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
+    <li class="slab lac"><div><h3>A person checks it</h3><p>They go back to the recording behind every line we quote. If our question pushed, the answer goes in the bin.</p><a class="line" href="#who-checks">Who that person is</a></div><img class="thing" src="kit/loupe.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
     <li class="slab lac"><div><h3>You fix it. We call again</h3><p>Same question, a while later. Did it work? Better to know now.</p><a class="line" href="#map">What a finding is made of</a></div><img class="thing" src="kit/bell.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></li>
   </ol>
+</section>
+
+<section id="back">
+  <div class="top"><h2>“It got expensive.” Okay, compared to what?</h2><p class="lead">What people say first. Tap one to see what our AI asks back.</p></div>
+  <ul class="asks">
+    <li class="lean"><button type="button" data-say="It’s fine." data-ask="What would make it good?"><span class="face"><img src="kit/c0a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c0a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c0b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c0b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+    <li class="lean"><button type="button" data-say="It got expensive." data-ask="Compared to what?"><span class="face"><img src="kit/c1a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c1a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c1b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c1b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+    <li class="lean"><button type="button" data-say="I switched." data-ask="What happened that day?"><span class="face"><img src="kit/c2a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c2a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c2b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c2b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+    <li class="lean"><button type="button" data-say="Everyone says it’s bad." data-ask="And when you used it?"><span class="face"><img src="kit/c3a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c3a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c3b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c3b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+    <li class="lean"><button type="button" data-say="I always buy it." data-ask="When was the last time?"><span class="face"><img src="kit/c4a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c4a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c4b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c4b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+    <li class="lean"><button type="button" data-say="My wife decides." data-ask="What did she say?"><span class="face"><img src="kit/c5a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c5a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c5b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c5b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
+  </ul>
 </section>
 
 <section id="call">
@@ -76,30 +88,22 @@
   <div class="now" aria-live="polite"><p id="said"></p><p id="note"></p></div>
 </section>
 
-<section id="back">
-  <div class="top"><h2>“It got expensive.” Okay, compared to what?</h2><p class="lead">What people say first. Tap one to see what our AI asks back.</p></div>
-  <ul class="asks">
-    <li class="lean"><button type="button" data-say="It’s fine." data-ask="What would make it good?"><span class="face"><img src="kit/c0a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c0a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c0b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c0b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-    <li class="lean"><button type="button" data-say="It got expensive." data-ask="Compared to what?"><span class="face"><img src="kit/c1a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c1a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c1b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c1b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-    <li class="lean"><button type="button" data-say="I switched." data-ask="What happened that day?"><span class="face"><img src="kit/c2a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c2a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c2b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c2b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-    <li class="lean"><button type="button" data-say="Everyone says it’s bad." data-ask="And when you used it?"><span class="face"><img src="kit/c3a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c3a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c3b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c3b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-    <li class="lean"><button type="button" data-say="I always buy it." data-ask="When was the last time?"><span class="face"><img src="kit/c4a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c4a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c4b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c4b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-    <li class="lean"><button type="button" data-say="My wife decides." data-ask="What did she say?"><span class="face"><img src="kit/c5a.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c5a2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span><span class="face"><img src="kit/c5b.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"><img src="kit/c5b2.webp" width="1200" height="600" alt="" loading="lazy" decoding="async"></span></button></li>
-  </ul>
-</section>
-
-<section id="uses">
-  <div class="top"><h2>What would you use it for?</h2><p class="lead">Nine things people get stuck on. Swipe, or use the buttons.</p></div>
-  <ul class="slides" tabindex="0" aria-label="Nine uses"></ul>
-  <div class="turn"><button type="button" aria-label="Previous use">&#8592;</button><output aria-live="off">1 of 9</output><button type="button" aria-label="Next use">&#8594;</button></div>
-</section>
-
 <section id="answer">
-  <div class="top"><h2>Every answer has a call behind it.</h2><p class="lead">A made-up study: why did they stop buying? Tap a reason and see who said it. <a href="#map">What a finding is made of</a></p></div>
+  <div class="top"><h2>Every answer has a call behind it.</h2><p class="lead">A made-up study: why did they stop buying? Tap a reason and read the calls. <a href="#map">What a finding is made of</a></p></div>
   <div class="report">
     <div class="reasons" role="tablist" aria-label="Reasons people stopped buying"></div>
     <div class="proof slab lac" id="proof" role="tabpanel" aria-live="polite"></div>
   </div>
+</section>
+
+<section class="split" id="checks">
+  <div class="side"><h2>Cool, but who checks the AI?</h2><p class="lead">A person does. They hear every line we quote and every call that sounds off, then they sign the page. <a href="#who-checks">What they throw out</a></p><img class="thing" src="kit/hanko.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></div>
+  <ol class="slab pap four">
+    <li><h3>Was it the right person?</h3><p>Someone who bought it. Whoever picked up doesn’t count.</p></li>
+    <li><h3>Did they say that?</h3><p>Machines mishear names, prices and Hinglish. So we listen again.</p></li>
+    <li><h3>Did we push them?</h3><p>If the question leaned one way, the answer goes.</p></li>
+    <li><h3>Does it match what they did?</h3><p>If the call and the orders disagree, we say so.</p></li>
+  </ol>
 </section>
 
 <section id="finish">
@@ -107,23 +111,36 @@
   <div class="grains"><figure><div class="slab wel"><canvas data-n="293" role="img" aria-label="1,000 grains of rice, 293 of them gold"></canvas></div><figcaption><b>29.3%</b> our calls</figcaption></figure><figure><div class="slab wel"><canvas data-n="6" role="img" aria-label="1,000 grains of rice, 6 of them gold"></canvas></div><figcaption><b>0.6%</b> platform average</figcaption></figure></div>
 </section>
 
-<section class="split" id="checks">
-  <div class="side"><h2>Cool, but who checks the AI?</h2><p class="lead">A person does. Nothing reaches you without their stamp. <a href="#who-checks">What they throw out</a></p><img class="thing" src="kit/hanko.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></div>
-  <ol class="slab pap four">
-    <li><h3>Was it the right person?</h3><p>Someone who bought it. Their cousin doesn’t count.</p></li>
-    <li><h3>Did they say that?</h3><p>Machines mishear names, prices and Hinglish. So we listen again.</p></li>
-    <li><h3>Did we push them?</h3><p>If the question leaned one way, the answer goes.</p></li>
-    <li><h3>Does it match what they did?</h3><p>If the call and the orders disagree, we say so.</p></li>
-  </ol>
+<section id="uses">
+  <div class="top"><h2>What would you use it for?</h2><p class="lead">Twelve things people get stuck on. The chats are made up. Swipe, or use the buttons.</p></div>
+  <ul class="slides" tabindex="0" aria-label="Twelve uses"></ul>
+  <div class="turn"><button type="button" aria-label="Previous use">&#8592;</button><output aria-live="off">1 of 12</output><button type="button" aria-label="Next use">&#8594;</button></div>
+</section>
+
+<section id="size">
+  <div class="top"><h2>Same lunch, four boxes.</h2><p class="lead">The calls stay the same. Who we call, how many, and who listens all change with your size. <a href="#sizes">See them side by side</a></p></div>
+  <div class="boxes"><a class="slab lac" href="#size-startup"><img class="thing" src="kit/one.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><h3>Startups</h3><p>You have 60 customers. Try all of them.</p></a><a class="slab lac" href="#size-small"><img class="thing" src="kit/two.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><h3>Small businesses</h3><p>You know their names. Do you know why they left?</p></a><a class="slab lac" href="#size-mid"><img class="thing" src="kit/three.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><h3>Mid-market</h3><p>It worked in Bengaluru. What happened in Nagpur?</p></a><a class="slab lac" href="#size-enterprise"><img class="thing" src="kit/many.webp" width="640" height="640" alt="" loading="lazy" decoding="async"><h3>Enterprises</h3><p>You’ve already paid for this answer. Twice.</p></a></div>
+</section>
+
+<section class="split" id="lid">
+  <div class="side"><h2>Lift the lid.</h2><p class="lead">The technical part, for whoever in your team is about to ask. <a href="#words-we-use">Start with the words</a></p><img class="thing" src="kit/drawers.webp" width="640" height="640" alt="" loading="lazy" decoding="async"></div>
+  <ul class="slab pap lids">
+    <li><a href="#record"><b>The ontology</b><span>Nine things we store, and how they connect.</span></a></li>
+    <li><a href="#sample"><b>The maths of who we call</b><span>How few calls you can get away with.</span></a></li>
+    <li><a href="#sort"><b>From a sentence to a reason</b><span>Who decides that two people mean the same thing.</span></a></li>
+    <li><a href="#surveys"><b>Why listen, and why count</b><span>What a call can do, and what needs a survey.</span></a></li>
+    <li><a href="#bias"><b>Ways the answer can bend</b><span>Ten of them, and what we do about each.</span></a></li>
+    <li><a href="#consent"><b>Asking, keeping, deleting</b><span>What happens to the recording.</span></a></li>
+  </ul>
 </section>
 
 <section class="split" id="faq">
   <div class="side"><h2>You’re probably wondering.</h2><p class="lead">There’s also a page on <a href="#limits">what this can’t do</a>, and one on <a href="#compare">when to use something else</a>.</p></div>
   <div class="faq slab lac">
     <details><summary>Will my customers mind an AI calling?</summary><p>Some will, and they can say no. It tells them it’s an AI in the first few seconds. 29.3% of people stay to the end.</p></details>
-    <details><summary>What does it say first?</summary><p>“Hi, I’m an AI, calling for the brand you ordered from in June. I’m not selling anything. I’d like to ask why you stopped. It’s recorded, so a person can check what I write down. Is now okay?” No means no, and they can ask us to delete it.</p></details>
+    <details><summary>What does it say first?</summary><p>“Hi, I’m an AI, calling for…” and then your brand’s name. “Am I speaking to Meera? I’m not selling anything. I’d like to ask about something you bought. This is recorded. A person checks it, and the brand’s team may hear it. Is now okay?” No means no, and they can ask us to delete it.</p></details>
     <details><summary>What do you need from us?</summary><p>One question, a list of customers you’re allowed to contact, and their orders if you can share them.</p></details>
-    <details><summary>How many calls is enough?</summary><p>Fewer than you’d think, if you’re after reasons. One review of 23 papers found new ideas mostly stop turning up after <a href="https://pubmed.ncbi.nlm.nih.gov/34785096/" target="_blank" rel="noopener">9 to 17 interviews</a>, when the people are alike and the question is narrow.</p></details>
+    <details><summary>How many calls is enough?</summary><p>Fewer than you’d think, if you’re after reasons. One review of 23 papers found new ideas mostly stop turning up after <a href="https://pubmed.ncbi.nlm.nih.gov/34785096/" target="_blank" rel="noopener">9 to 17 interviews</a>, when the people are alike and the question is narrow. We start with 12 to 15 for each kind of customer, then three more at a time until nothing new turns up.</p></details>
     <details><summary>Do you read emotions?</summary><p>No. A pause is only a pause. NIQ compared faces with brain readings and found <a href="https://nielseniq.com/global/en/insights/commentary/2022/about-face-the-shift-away-from-facial-coding-technology/" target="_blank" rel="noopener">almost no link</a>.</p></details>
     <details><summary>What can’t you tell us?</summary><p>How many people in all of India agree. Forty calls find the reason. A survey counts heads, and we’ll tell you when you need one.</p></details>
   </div>
@@ -140,7 +157,7 @@
 </div></div></section>
 </main>
 <footer><div class="index" id="index" tabindex="-1"></div>
-<div class="end"><p><a class="logo" href="#top" aria-label="4Lunches, back to the top">🍱</a><span>Bengaluru<br><a href="tel:+919900664100">+91 99006 64100</a></span></p><a class="pin-link" href="https://shopos.ai" target="_blank" rel="noopener" aria-label="A ShopOS studio"><span>A</span><img src="kit/pin.webp" width="860" height="364" alt="ShopOS" loading="lazy" decoding="async"><span>studio</span></a></div></footer>
+<div class="end"><p><a class="logo" href="#top" aria-label="4Lunches, back to the top">🍱</a><span>4Lunches, Bengaluru<br><a href="tel:+919900664100">+91 99006 64100</a></span></p><a class="pin-link" href="https://shopos.ai" target="_blank" rel="noopener" aria-label="A ShopOS studio"><span>A</span><img src="kit/pin.webp" width="860" height="364" alt="ShopOS" loading="lazy" decoding="async"><span>studio</span></a></div></footer>
 <script type="module" src="site.js" onerror="document.documentElement.className=''"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

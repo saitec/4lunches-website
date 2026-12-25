@@ -1,17 +1,18 @@
 # 4Lunches website, version B
 
-The site. One Japanese lunchbox on red glazed tiles, drawn live in the browser. It opens into four ways of listening, and a lamp picks out one tray at a time as you scroll. Then the tiles melt into one calm red for reading. 32 inner pages sit behind it.
+The site. One Japanese lunchbox on red glazed tiles, drawn live in the browser. It opens into four ways of listening, and a lamp picks out one tray at a time as you scroll. Then the tiles melt into one calm red for reading. 59 inner pages sit behind it, in six groups: how we work, the technical part, company size, uses, jobs and sectors.
 
 | File | What it does |
 | --- | --- |
 | `index.html` | The words on the home page |
-| `pages.js` | The words on the 32 inner pages, one entry each. Add an entry and it shows up in the index at the bottom |
+| `pages.js` | The words on the 59 inner pages, one entry each. Add an entry and it shows up in the index at the bottom |
 | `style.css` | The look, every screen size |
 | `site.js` | Scroll scenes, loader, inner pages, slides, sample call, sample answer, WhatsApp link |
 | `box3d.js` | The live renderer: box, food, tiles, light, reflections, camera |
 | `box.json` | The Blender box, packed small. Made by `tools/export.py` from `../render/scene_final.py`, then `tools/shrink.py` |
-| `kit/` | The card surfaces (`kit.py`), the six carved turning cards (`carve.py`), one object per page (`things.py`, `more.py`, with the worn surfaces in `skins.py`) and the ShopOS pin. Made in Blender with the scripts in `../render/`, then packed by `../render/pack_kit.py` |
+| `kit/` | The card surfaces (`kit.py`), the six carved turning cards (`carve.py`), one object per page (`things.py`, `more.py`, `most.py`, with the worn surfaces in `skins.py`) and the ShopOS pin. Made in Blender with the scripts in `../render/`, then packed by `../render/pack_kit.py` |
 | `vendor/` | three.js r188, only the parts used, MIT licence. Rebuild from `tools/three-entry.js` with `esbuild --bundle --minify --format=esm` |
+| `COVERAGE.md` | What Listen Labs, Nielsen, NIQ and Kantar have on their sites, and which page of ours covers it, or why we skipped it |
 | `fonts/lunch-cut.woff2` | The heading font: our own narrower, heavier cut of Shojumaru, SIL Open Font License (`lunch-cut-OFL.txt`) |
 | `pic/hero.webp` | Shown when a browser can't draw 3D |
 
