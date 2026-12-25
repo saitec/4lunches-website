@@ -1,0 +1,14 @@
+{
+  "name": "4lunches-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tests/serve.mjs 8080",
+    "check": "node tests/check.mjs",
+    "screens": "node tests/screens.mjs",
+    "moving": "node tests/moving.mjs",
+    "verify": "node .claude/skills/ship-live/scripts/verify-live.mjs site https://saitec.github.io/4lunches-website/",
+    "deploy": "bash .claude/skills/ship-live/scripts/deploy-pages.sh site"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

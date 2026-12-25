@@ -1,7 +1,7 @@
 # pack finished renders for the site. Run the Blender scripts in t1/ and t2/ (two at once), then this.
 import os,glob; from PIL import Image
 from concurrent.futures import ThreadPoolExecutor as X
-D='../b/kit/'; J=[]
+D='../site/kit/'; J=[]
 for p in glob.glob('t[12]/*.png'):
     n=os.path.basename(p)[:-4]
     if n[0] in 'km' and n[1:2] in '_012345': continue
@@ -17,4 +17,4 @@ with X(4) as x: list(x.map(go,J))
 for n in 'gold gold2 nigiri gunkan tamago roots tiles'.split():
     if os.path.exists(D+n+'.webp'): os.remove(D+n+'.webp')
 F=os.listdir(D); print(len(F),'files',sum(os.path.getsize(D+f) for f in F)//1024,'KB'); 
-import re; want={m for m in re.findall(r"kit/([\w]+)\.webp",open('../b/index.html').read()+open('../b/style.css').read())}|set(re.findall(r"\['[\w-]+', '(\w+)', '",open('../b/pages.js').read())); print('missing',sorted(want-{f[:-5] for f in F}),'unused',sorted({f[:-5] for f in F}-want))
+import re; want={m for m in re.findall(r"kit/([\w]+)\.webp",open('../site/index.html').read()+open('../site/style.css').read())}|set(re.findall(r"\['[\w-]+', '(\w+)', '",open('../site/pages.js').read())); print('missing',sorted(want-{f[:-5] for f in F}),'unused',sorted({f[:-5] for f in F}-want))

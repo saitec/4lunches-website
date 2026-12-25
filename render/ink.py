@@ -1,10 +1,10 @@
-# Sumi ink for the site. python ink.py OUT : eight brush strokes and three splashes (alpha only, the page picks the colour), a blot, and an ink painting of every object in ../b/kit.
+# Sumi ink for the site. python ink.py OUT : eight brush strokes and three splashes (alpha only, the page picks the colour), a blot, and an ink painting of every object in ../site/kit.
 import sys,os,json,numpy as np
 from scipy.ndimage import gaussian_filter as G, map_coordinates as MC, distance_transform_edt as DT
 from scipy.spatial import cKDTree
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-OUT=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); KIT=HERE+'/../b/kit/'; N=640
+OUT=sys.argv[1]; HERE=os.path.dirname(os.path.abspath(__file__)); KIT=HERE+'/../site/kit/'; N=640
 sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def noise(r,sh,s): n=G(r.normal(size=sh),s,mode='wrap'); return n/n.std()
 # each stroke is a cubic path; the page draws the same path to reveal it
@@ -53,7 +53,7 @@ def go(j):
     elif k=='b': save(blot(),'blot')
     else: paint(v)
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True); src=open(HERE+'/../b/pages.js').read()+open(HERE+'/../b/index.html').read(); have={f[:-5] for f in os.listdir(KIT)}
+    os.makedirs(OUT,exist_ok=True); src=open(HERE+'/../site/pages.js').read()+open(HERE+'/../site/index.html').read(); have={f[:-5] for f in os.listdir(KIT)}
     import re; used=(set(re.findall(r"\['[\w-]+', '(\w+)', '",src))|set(re.findall(r'class="thing"[^>]*kit/(\w+)\.webp',src))|set(re.findall(r'data-pic="(\w+)"',src)))&have
     J=[('s',x) for x in enumerate(P)]+[('d',i) for i in range(3)]+[('b',0)]+[('o',x) for x in sorted(used)]
     with ProcessPoolExecutor(4) as e: list(e.map(go,J))
