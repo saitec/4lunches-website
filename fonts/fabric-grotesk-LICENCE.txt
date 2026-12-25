@@ -1,0 +1,17 @@
+Fabric Grotesk
+==============
+
+Licence:   Commercial Use Allowed
+           Free for commercial use, per befonts.com. Check the source page
+           before using it in a paid or client deliverable.
+
+Category:  Sans Serif
+Styles:    Thin Italic, Thin, Light Italic, Light, Regular, Regular Italic, Medium, Medium Italic, Bold Italic, Bold, Black, Black Italic
+Designer:  befcsd
+Files:     37
+Source:    https://befonts.com/fabric-grotesk-font-family.html
+Added:     2026-12-20 (befonts.com)
+
+--- licence file included with the download ---
+License: Commercial Use Allowed
+Link: https://befonts.com/fabric-grotesk-font-family.html
