@@ -28,7 +28,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-      pages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +37,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash .claude/skills/ship-live/scripts/deploy-pages.sh site
-      - name: Ask Pages to rebuild
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
-        env: { GH_TOKEN: "${{ github.token }}" }
       - run: node .claude/skills/ship-live/scripts/verify-live.mjs site https://OWNER.github.io/REPO/

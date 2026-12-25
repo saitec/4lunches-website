@@ -51,7 +51,7 @@ Break something on purpose once and see it fail. A check that has never failed p
 
 ## 4. Make it go live by itself
 
-Copy `templates/live.yml` to `.github/workflows/` and set the folder and address. On every push it runs the check, copies the folder to `gh-pages`, asks for a rebuild and compares every live file with the repo.
+Copy `templates/live.yml` to `.github/workflows/` and set the folder and address. On every push it runs the check, copies the folder to `gh-pages`, and compares every live file with the repo.
 
 - `scripts/deploy-pages.sh <folder>` adds one commit to `gh-pages`. No force-push.
 - `scripts/verify-live.mjs <folder> <url>` waits for the host, then compares every file.
@@ -59,6 +59,7 @@ Copy `templates/live.yml` to `.github/workflows/` and set the folder and address
 Good to know:
 
 - Pushing a `gh-pages` branch to a public repo usually switches Pages on. If it doesn't: Settings, Pages, Deploy from a branch, `gh-pages`, `/ (root)`.
+- Pages rebuilds by itself after the push. Don't also ask for a rebuild: the two cancel each other.
 - The site sits at `/<repo>/`, so every path must be relative.
 - Add an empty `.nojekyll`, or files starting with `_` go missing.
 - Add a `404.html`, a title, a description and a 1200×630 share picture with a full `https://` address.
