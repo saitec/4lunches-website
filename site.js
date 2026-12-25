@@ -78,8 +78,8 @@ const scenes = $$('section[data-from]').map((e) => { const items = []; for (cons
 const count = $('#count'), uses = $$('.uses li'), whys = $$('.whys li')
 function words(s) {
   let now = null
-  for (const c of scenes) {
-    const p = c.id === 'box' ? open : clamp((s - c.from + IN) / IN), q = clamp((s - c.to) / OUT), on = p > .02 && q < 1; if (on) now = c.id
+  for (const c of scenes) {      // on a phone the first words leave sooner, so the brands never cross them
+    const p = c.id === 'box' ? open : clamp((s - c.from + IN) / IN), q = tall && c.id === 'box' ? clamp((s - .15) / .25) : clamp((s - c.to) / OUT), on = p > .02 && q < 1; if (on) now = c.id
     const key = on ? `${p.toFixed(3)} ${q.toFixed(3)}` : 'off'; if (key === c.was) continue; c.was = key; c.e.classList.toggle('in', on); if (!on) continue
     c.copy.style.opacity = 1 - q; c.copy.style.transform = q && !calm ? `translateY(${-q * q * 90}px)` : ''
     const n = c.items.length; c.items.forEach(([el, word], i) => { const t = calm ? 1 : out(clamp(p * 1.7 - .7 * i / n)); if (word) el.style.transform = t < 1 ? `translateY(${(1 - t) * 115}%)` : ''; else { el.style.transform = t < 1 ? `translateY(${(1 - t) * 34}px)` : ''; el.style.opacity = t < 1 ? t : '' } })

@@ -17,7 +17,7 @@ a{color:inherit}
 #film{opacity:0;transition:opacity .3s,filter .7s,transform .7s}#film.on{opacity:1}#world picture{transition:filter .7s}
 #stage::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgb(36 3 0/.62),transparent);opacity:0;transition:opacity .6s}.ready #stage::after{opacity:1}
 .tray-in #film.flat{filter:brightness(.36)}
-#shade{position:absolute;inset:0;background:linear-gradient(95deg,rgb(36 3 0/.86),rgb(36 3 0/.62) 36%,transparent 64%);opacity:0;transition:opacity .5s}#shade.on{opacity:.42}#shade.deep{opacity:1}
+#shade{position:absolute;inset:0;background:linear-gradient(95deg,rgb(36 3 0/.86),rgb(36 3 0/.62) 36%,transparent 64%);opacity:0;transition:opacity .5s}#shade.on{opacity:.66}#shade.deep{opacity:1}
 #spots path{opacity:0;transition:opacity .6s}#spots .dim{fill:rgb(28 2 0/.58)}#spots .rim{fill:none;stroke:var(--gold);stroke-width:2.5}#spots .on{opacity:1}
 
 /* the loader: gold on lacquer, then the lights come up */
@@ -48,7 +48,7 @@ nav a::before{content:"";width:24px;height:12px;border:1.5px solid var(--paper);
 main{position:relative;z-index:2;height:calc(var(--len)*100vh);height:calc(var(--len)*100svh)}
 section{position:absolute;left:0;right:0;top:calc(var(--a)*100vh);top:calc(var(--a)*100svh);height:calc(var(--n)*100vh);height:calc(var(--n)*100svh);pointer-events:none;scroll-margin-top:-46vh;scroll-margin-top:-46svh}#box{scroll-margin:0}#brands{scroll-margin-top:-7vh}#lunch-3{scroll-margin-top:-60vh}
 .pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:90px var(--pad) 40px}
-.copy{width:41vw;max-width:780px;text-shadow:0 1px 34px rgb(60 4 0/.55)}#ask .copy,#uses .copy{width:37vw}#fix .copy{width:30vw}
+.copy{width:41vw;max-width:780px;text-shadow:0 0 10px rgb(44 3 0/.55),0 1px 34px rgb(44 3 0/.7)}#ask .copy,#uses .copy{width:37vw}#fix .copy{width:30vw}
 .js section[data-from]:not(.in) .copy{visibility:hidden}.in .copy{pointer-events:auto}
 .eye{display:flex;gap:.7em;margin-bottom:1.3em;font-size:clamp(16px,1.15vw,20px);color:var(--gold)}.eye b{font-weight:700}
 h1,h2{font:400 clamp(40px,4.8vw,106px)/1.02 "JUST Serif","Fabric Grotesk",Georgia,serif;letter-spacing:-.022em;text-wrap:balance}h1{font-size:clamp(44px,5.6vw,120px)}.ln{display:block;text-wrap:balance}
@@ -81,7 +81,7 @@ textarea{display:block;width:100%;margin-top:26px;padding:18px 20px;border:0;bor
 @media(max-aspect-ratio:1/1){
   .pin{align-items:flex-end;padding:90px var(--pad) max(36px,env(safe-area-inset-bottom))}.copy,#ask .copy,#fix .copy,#uses .copy{width:100%;max-width:640px}
   h1,h2{font-size:clamp(34px,10.2vw,80px)}h1{font-size:clamp(38px,11.4vw,92px)}.eye{margin-bottom:.9em}.lead{margin-top:.8em;font-size:clamp(18px,4.8vw,26px)}.row{margin-top:1.5em}
-  #shade{background:linear-gradient(rgb(44 3 0/.45),transparent 15%),linear-gradient(transparent 34%,rgb(44 3 0/.6) 58%,rgb(44 3 0/.88))}#shade.on{opacity:.85}
+  #shade{background:linear-gradient(rgb(44 3 0/.45),transparent 15%),linear-gradient(transparent 34%,rgb(44 3 0/.6) 58%,rgb(44 3 0/.88))}#shade.on{opacity:.95}
   nav{right:0;top:30%}
   #brands{padding:64px 20px 0}#brands h2{font-size:clamp(24px,7.3vw,56px);white-space:nowrap}#brands .lead{font-size:clamp(16px,4.3vw,24px);margin:.5em 0 16px}.tray{width:min(100%,39vh,620px);border-radius:8%/4.4%}.tray a{right:3.5%;bottom:2%;width:30%;height:13%;font-size:clamp(20px,5.4vw,34px)}
   #made .pin{align-items:center}.plate{width:min(100%,460px);border-radius:5.5%/7%}#made .row{gap:4px 26px}

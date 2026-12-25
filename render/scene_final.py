@@ -1,5 +1,5 @@
 import bpy, numpy as np, math, os
-HDRI=os.path.join(bpy.utils.system_resource('DATAFILES'),'studiolights/world/')+os.environ.get('HDRI','interior')+'.exr'; HTURN=float(os.environ.get('HTURN','0')); HPOWER=float(os.environ.get('HPOWER','.40'))
+HDRI=os.path.join(bpy.utils.system_resource('DATAFILES'),'studiolights/world/')+os.environ.get('HDRI','interior')+'.exr'; HTURN=float(os.environ.get('HTURN','0')); HPOWER=float(os.environ.get('HPOWER','.16'))
 from mathutils import Matrix, Vector
 TAU=2*math.pi; W=1.0; H=.62; T=.055; R=.17; FLOOR=.05
 S=bpy.context.scene
@@ -263,14 +263,63 @@ for s in (-1,1):
 
 # ---------------------------------------------------------------- studio
 import sys
-BACK=mat('paper',(.56,.030,.012),.8); bump(BACK,noise(BACK,60,4).outputs[0],.05,.01)
-pr=[(-14,0)]+[(6+3*math.sin(a),3-3*math.cos(a)) for a in np.linspace(0,TAU/4,20)]+[(9,14)]
-put(polymesh('sweep',[(x,y,z) for y,z in pr for x in (-22,22)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(pr)-1)],BACK),None,(0,0,0),(0,0,0))
+
+# a lunch counter: hand-glazed tiles, walnut planks, a lamp, and what fell off the plate
+r5=np.random.default_rng(31)
+TILE=mat('tile',(.62,.020,.008),.16,Coat_Weight=1.,Coat_Roughness=.05,Specular_IOR_Level=.35); GROUT=mat('grout',(.13,.008,.005),.9)
+def tiles():
+    p=.82; g=.026; n=12; u=np.linspace(-1,1,n+1); X,Y=np.meshgrid(u,u); h=((1-np.abs(X)**7)*(1-np.abs(Y)**7)); edge=np.clip(h,0,1)**.42; V=[];F=[]; q=np.arange(n*(n+1)).reshape(n,n+1)[:,:-1].ravel(); quad=np.stack([q,q+1,q+n+2,q+n+1],1); k=0
+    for a in range(-17,18):
+        for b in range(0,17):
+            w=(p-g)/2*r5.uniform(.975,1.,2); tx,tz=r5.normal(0,.020,2); bow=r5.uniform(.010,.030); w1,w2,f1,f2=r5.uniform(0,6.28,4)
+            x=a*p+X*w[0]+r5.normal(0,.006); z=.30+b*p+Y*w[1]+r5.normal(0,.006); d=.085*edge+bow*(1-X**2)*(1-Y**2)+.006*np.sin(2.1*X+w1)*np.sin(2.4*Y+w2)+.0035*np.sin(4.7*X+f1+Y*2)+tx*X*w[0]+tz*Y*w[1]+r5.normal(0,.008)
+            V.append(np.stack([x,WALL-d,z],-1).reshape(-1,3)); F.append(quad+k); k+=(n+1)**2
+    return mesh('tiles',np.concatenate(V),np.concatenate(F),TILE)
+WALL=4.6; put(tiles()); put(polymesh('grout',[(-20,WALL-.045,-1),(20,WALL-.045,-1),(20,WALL-.045,16),(-20,WALL-.045,16)],[(0,1,2,3)],GROUT,False))
+WOOD=mat('walnut',(.10,.04,.02),.42,Coat_Weight=.35,Coat_Roughness=.22)
+def walnut(m):
+    n,l,b=nodes(m); tc=n.new('ShaderNodeTexCoord'); ge=n.new('ShaderNodeNewGeometry'); ad=n.new('ShaderNodeVectorMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=(37,91,13); l.new(ge.outputs['Random Per Island'],ad.inputs[0]); l.new(tc.outputs['Object'],ad.inputs[2])
+    def nz(sc,st,det,dis=0):
+        mp=n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=st; t=n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=sc; t.inputs['Detail'].default_value=det; t.inputs['Distortion'].default_value=dis; l.new(ad.outputs[0],mp.inputs[0]); l.new(mp.outputs[0],t.inputs['Vector']); return t.outputs[0]
+    M=lambda op,a,c,d=None:(lambda q:(setattr(q,'operation',op),[l.new(x,q.inputs[i]) if hasattr(x,'links') else setattr(q.inputs[i],'default_value',x) for i,x in enumerate((a,c,d)) if x is not None],q.outputs[0])[-1])(n.new('ShaderNodeMath'))
+    big=nz(1.5,(1,.11,1),4,1.4); fine=nz(11,(1,.045,1),5,.4); pore=nz(46,(1,.05,1),2); patch=nz(.55,(1,1,1),3); scr=nz(5,(.6,.05,1),1,3)
+    f=M('ADD',M('MULTIPLY',big,.62),M('MULTIPLY',fine,.38)); r=ramp(m,f,[(.30,(.022,.0075,.004)),(.44,(.075,.026,.013)),(.55,(.145,.056,.028)),(.70,(.235,.105,.055))])
+    hs=n.new('ShaderNodeHueSaturation'); mr=n.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.68; mr.inputs['To Max'].default_value=1.28; l.new(ge.outputs['Random Per Island'],mr.inputs[0]); l.new(mr.outputs[0],hs.inputs['Value']); l.new(r.outputs[0],hs.inputs['Color'])
+    pr_=ramp(m,pore,[(.56,(1,1,1)),(.68,(.35,.3,.28))]); mx=n.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1.; l.new(hs.outputs[0],mx.inputs[6]); l.new(pr_.outputs[0],mx.inputs[7]); l.new(mx.outputs[2],b.inputs['Base Color'])
+    ro=M('ADD',M('MULTIPLY',patch,.42),M('MULTIPLY_ADD',fine,.22,.08)); l.new(ro,b.inputs['Roughness']); l.new(M('MULTIPLY',ro,.62),b.inputs['Coat Roughness'])
+    bump(m,M('ADD',M('MULTIPLY',fine,.7),M('ADD',M('MULTIPLY',pore,-.5),M('MULTIPLY',scr,.25))),.34,.012); l.new(b.inputs['Normal'].links[0].from_socket,b.inputs['Coat Normal'])
+
+def floor_tiles():
+    p=1.36; g=.030; n=14; u=np.linspace(-1,1,n+1); X,Y=np.meshgrid(u,u); edge=np.clip((1-np.abs(X)**9)*(1-np.abs(Y)**9),0,1)**.42; V=[];F=[]; q=np.arange(n*(n+1)).reshape(n,n+1)[:,:-1].ravel(); quad=np.stack([q,q+1,q+n+2,q+n+1],1); k=0
+    for a in range(-12,13):
+        for b in range(-15,4):
+            w=(p-g)/2*r5.uniform(.985,1.,2); tx,ty=r5.normal(0,.0035,2); w1,w2,f1=r5.uniform(0,6.28,3); x=a*p+X*w[0]; y=b*p+.02+Y*w[1]; z=-.07+.07*edge-.004+.006*(1-X**2)*(1-Y**2)*r5.uniform(.3,1)+.0025*np.sin(2.3*X+w1)*np.sin(2.6*Y+w2)+.0012*np.sin(5*X+f1+2*Y)+tx*X+ty*Y
+            z=np.minimum(z,.0005) if max(abs(a*p),abs(b*p))<2.7 else z
+            V.append(np.stack([x,y,z],-1).reshape(-1,3)); F.append(quad+k); k+=(n+1)**2
+    return mesh('floor tiles',np.concatenate(V),np.concatenate(F),TILE)
+put(floor_tiles()); put(polymesh('floor grout',[(-20,-24,-.05),(20,-24,-.05),(20,WALL,-.05),(-20,WALL,-.05)],[(0,1,2,3)],GROUT,False))
+# the lamp
+SHADE=mat('enamel',(.020,.010,.009),.20,Coat_Weight=1.,Coat_Roughness=.05); INNER=mat('enamel in',(.86,.78,.66),.4,Coat_Weight=.4); BRASS=mat('brass',(.80,.52,.20),.28,Metallic=1.)
+lat=lambda pts,m,c,n_=72: put(polymesh('turned',*loft([np.array([(r_*math.cos(a),r_*math.sin(a),z_) for a in np.linspace(0,TAU,n_,endpoint=False)]) for r_,z_ in pts]),m),None,c)
+_had=set(bpy.data.objects)
+LAMP=(-2.35,2.35,5.02); lat([(1.28,0),(1.29,.02),(1.24,.08),(1.02,.34),(.62,.60),(.30,.70),(.20,.76),(.18,1.0),(.10,1.06),(.001,1.07)],SHADE,LAMP); lat([(1.28,0),(1.25,.015),(1.0,.30),(.60,.555),(.22,.62),(.001,.62)],INNER,LAMP); lat([(.20,.98),(.21,1.0),(.21,1.05),(.20,1.07)],BRASS,LAMP); lat([(.022,1.05),(.022,9)],SHADE,LAMP,16)
+BULB=mat('bulb',(1,.9,.7),.3,Emission_Color=(1,.72,.40,1),Emission_Strength=26.); v,f=sphere(32,20); put(mesh('bulb',v*[.17,.17,.21],f,BULB),None,(LAMP[0],LAMP[1],LAMP[2]+.24))
+for _q in set(bpy.data.objects)-_had: _q.visible_camera=False   # it lights and reflects, but never pokes into the frame
+# a cup, a dish of soy, a rest, and crumbs
+CLAY=mat('stoneware',(.60,.52,.40),.42,Coat_Weight=.7,Coat_Roughness=.16); t=noise(CLAY,9,5); r=ramp(CLAY,t.outputs[0],[(.36,(.36,.27,.18)),(.5,(.62,.54,.42)),(.8,(.72,.65,.53))]); link(CLAY,r.outputs[0],'Base Color'); bump(CLAY,t.outputs[0],.25,.02)
+SOY=mat('soy',(.018,.004,.001),.05,Coat_Weight=1.); TEA=mat('tea',(.16,.15,.03),.05,Coat_Weight=1.)
+def cup(c,s,liq,prof): lat([(r_*s,z_*s) for r_,z_ in prof],CLAY,c); lz=.78 if liq is TEA else .40; rr=.33 if liq is TEA else .52; lat([(rr*s,lz*s*.72),(.001,lz*s*.72)],liq,c)
+n=22; P=np.c_[r5.uniform(-4.2,4.2,n),r5.uniform(-4.2,2.6,n)]; P=P[np.maximum(abs(P[:,0]),abs(P[:,1]))>1.16]; n=len(P); a=r5.uniform(0,TAU,n); put(rice('spilt rice',r5,np.c_[P,np.full(n,.014)],np.tile([0,0,1.],(n,1)),.03,1.25))
+n=46; P=np.c_[r5.normal(-.2,2.5,n),r5.normal(-.9,1.7,n)]; P=P[(np.maximum(abs(P[:,0]),abs(P[:,1]))>1.10)&(P[:,1]<4)]; n=len(P); sz=r5.lognormal(0,.45,n)*.026; CV,CF=sphere(10,7); CRUMB=mat('crumb',(.34,.13,.035),.6,**sss(.1,(1,.5,.2),.02)); bump(CRUMB,noise(CRUMB,60,4).outputs[0],.8,.01)
+V=CV[None]*r5.uniform(.6,1.25,(n,len(CV),1))*sz[:,None,None]*r5.uniform(.7,1.2,(n,1,3))+np.c_[P,sz*.6][:,None]; put(mesh('crumbs',V.reshape(-1,3),(CF[None]+np.arange(n)[:,None,None]*len(CV)).reshape(-1,3),CRUMB))
+n=34; P=np.c_[r5.normal(.4,1.9,n),r5.normal(-1.2,1.3,n)]; P=P[np.maximum(abs(P[:,0]),abs(P[:,1]))>1.08]; n=len(P); v,f=scatter(SV*np.array([.026,.017,.010]),SF,np.c_[P,np.full(n,.010)],r5.normal(size=(n,3))*[1,1,0],np.tile([0,0,1.],(n,1)),r5.uniform(.85,1.15,n)); put(mesh('spilt sesame',v,f,SESAME))
 def area(name,loc,to,size,power,color=(1,1,1),sy=None):
     l=bpy.data.lights.new(name,'AREA'); l.energy=power; l.color=color; l.size=size
     if sy: l.shape='RECTANGLE'; l.size_y=sy
     o=bpy.data.objects.new(name,l); S.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-KEY=area('key',(-3.6,3.4,6.0),(0,0,1),2.0,430,(1,.965,.92)); RIM=area('rim',(4.8,3.6,3.2),(0,0,1.2),1.0,140,(1,.97,.93),3.6); FILL=area('fill',(-1.5,-6,4.5),(0,0,1),4,60,(1,.93,.9))
+KEY=area('key',(-4.4,-2.2,6.6),(.1,.2,.9),1.8,760,(1,.92,.83)); RIM=area('rim',(4.6,3.3,4.2),(0,0,1.1),.8,170,(1,.93,.84),2.6); FILL=area('fill',(3.5,-8,4.5),(0,0,1),4,46,(.95,.96,1))
+BANK=[area('bank',(x_,-6.5,z_),(x_*.8,WALL,3.),.26,9,(1,.84,.62)) for x_ in (-8.2,-6.9,-1.4,-.1,5.2,6.5) for z_ in (3.6,5.0)]
+_p=bpy.data.lights.new('pend','SPOT'); _p.energy=330; _p.color=(1,.70,.40); _p.shadow_soft_size=.16; _p.spot_size=2.2; _p.spot_blend=.6; _o=bpy.data.objects.new('pend',_p); S.collection.objects.link(_o); _o.location=(LAMP[0],LAMP[1],LAMP[2]-.02)
 w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; _n,_l=w.node_tree.nodes,w.node_tree.links; _b=_n['Background']; _e=_n.new('ShaderNodeTexEnvironment'); _e.image=bpy.data.images.load(HDRI)
 _m=_n.new('ShaderNodeMapping'); _m.inputs['Rotation'].default_value=(0,0,math.radians(HTURN)); _t=_n.new('ShaderNodeTexCoord'); _l.new(_t.outputs['Generated'],_m.inputs[0]); _l.new(_m.outputs[0],_e.inputs[0]); _l.new(_e.outputs[0],_b.inputs[0]); _b.inputs[1].default_value=HPOWER
 w.cycles.sampling_method='AUTOMATIC'; w.mist_settings.start=2.; w.mist_settings.depth=22.; w.mist_settings.falloff='LINEAR'
@@ -311,7 +360,9 @@ life(FISH,     46, (.14,.36), .30, .0022, 6.0, stretch=(1,.35,1))
 life(FISH2,    80, (.16,.38), .30, .0014, 9.0, stretch=(1,.35,1))
 life(BARAN,    40, (.26,.46), .30, .0030, 4.0, stretch=(6,6,.3))
 life(SESAME,  120, (.28,.50), .40, .0010, 9.0)
-life(BACK,     38, (.62,.92), .22, .0040, .8)
+life(TILE,     34, (.10,.30), .16, .0030, 1.3, .09)
+life(CLAY,     60, (.30,.52), .35, .0030, 3.0)
+life(SHADE,   120, (.12,.30), .06, .0010, 3.0)
 
 # ---------------------------------------------------------------- the film
 END=260
@@ -346,7 +397,7 @@ def pose(f, wide=True):
     if f>=239:
         for o in STICKS.children_recursive: o.hide_render=True
     *t,ld,az,el,fs=cam(f); D=math.exp(ld); az,el=math.radians(az),math.radians(el); t=Vector(t); p=t+D*Vector((math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el))); CAM.location=p; q=(t-p).to_track_quat('-Z','Y'); CAM.rotation_euler=q.to_euler()
-    c=CAM.data; c.dof.focus_distance=D-(.10 if D<3 else .3); c.dof.aperture_fstop=fs*1.0; c.sensor_width=36; close=ease(3.2,1.6,D) if False else min(1,max(0,(4.5-D)/3))
+    c=CAM.data; c.dof.focus_distance=D-(.10 if D<3 else .3); c.dof.aperture_fstop=.06/(D*(.011 if f>246 else .024 if D>9 else .019 if D>3 else .021)); c.sensor_width=36; close=ease(3.2,1.6,D) if False else min(1,max(0,(4.5-D)/3))
     if wide: c.sensor_fit='HORIZONTAL'; c.lens=60; c.shift_x=-.20+.01*close; c.shift_y=0
     else: c.sensor_fit='HORIZONTAL'; c.lens=60+26*min(1,max(0,(D-2.2)/3)); c.shift_x=0; c.shift_y=-.37
     # a lens this long at this scale: the units are 10 cm, so the aperture is scaled with them

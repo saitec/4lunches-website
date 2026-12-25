@@ -1,12 +1,12 @@
 # 4Lunches website
 
-One page. Scrolling plays a film of a four-tier Japanese lunchbox. Each lunch is one step of a customer study.
+One page. Scrolling plays a film of a four-tier Japanese lunchbox on red glazed tiles. Each lunch is one step of a customer study.
 
 - `index.html`: all the words
 - `style.css`: the look
 - `site.js`: runs the loader, turns scroll into film time, moves the words, and runs the form
 - `lens.js`: the live finish over the film (WebGL2): depth, sunbeams, dust, focus, glint, sharpening, grain. Steps down on slower machines
-- `film/`: the film as pictures, `wide` for landscape and `tall` for phones, up to 299 each. `line-*.json` holds the loader's gold drawing, traced from the same 3D box, and the outlines used in "What to ask"
+- `film/`: the film as pictures, `wide` for landscape and `tall` for phones, 150 each. `line-*.json` holds the loader's gold drawing, traced from the same 3D box, and the outlines used in "What to ask"
 - `fonts/`: JUST Serif and Fabric Grotesk. befonts.com lists both as free for commercial use. Confirm with the makers before launch.
 
 The brand tray (`film/tray-*.webp`) uses the 20 logos from the Clientele section of 4lunches.com, turned into one-colour gold.

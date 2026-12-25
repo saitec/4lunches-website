@@ -13,9 +13,9 @@ _g={}
 def finish(rgb,mist,seed=0,exposure=.94):
     h,w,_=rgb.shape; u=h/810 if w>h else w/640
     if exposure!=1: rgb=rgb*exposure
-    haze=np.array([.62,.075,.038],np.float32); a=(1-np.exp(-1.15*np.clip((22*mist-10)/12,0,1)**1.3))[...,None]*.42; rgb=rgb*(1-a)+haze*a      # far things sink into the red of the room
+    haze=np.array([.16,.022,.012],np.float32); a=(1-np.exp(-1.15*np.clip((22*mist-10)/12,0,1)**1.3))[...,None]*.22; rgb=rgb*(1-a)+haze*a      # far things sink into the red of the room
     b=np.maximum(rgb-1.15,0); b=b*np.minimum(1,6/np.maximum(b.max(-1,keepdims=True),1e-6)); rgb=rgb+.16*blur(b,3*u)+.11*blur(b,12*u)+.08*blur(b,42*u)+.05*blur(b*np.array([1,.35,.18],np.float32),16*u)+.018*(blur(rgb,30*u)-rgb)
-    yy,xx=np.mgrid[-1:1:h*1j,-1:1:w*1j].astype(np.float32); rgb=rgb*(1-.20*np.clip((xx*xx*.8+yy*yy*.7),0,1.6)**1.5)[...,None]
+    yy,xx=np.mgrid[-1:1:h*1j,-1:1:w*1j].astype(np.float32); rgb=rgb*(1-.34*np.clip((xx*xx*.8+yy*yy*.7),0,1.6)**1.5)[...,None]
     c=np.clip(tone(rgb),0,1); s=np.where(c<=.0031308,12.92*c,1.055*c**(1/2.4)-.055); s=s+.045*np.sin(2*np.pi*(s-.0))*-.85*(1-s*.2)      # a little more contrast in the middle
     l=s.mean(-1,keepdims=True); s=s+np.array([.000,.001,.006])*(1-l)**3+np.array([.006,.003,-.004])*l
     if (h,w) not in _g: r=np.random.default_rng(1); _g[h,w]=gaussian_filter(r.normal(size=(h,w)),.55)*1.9
