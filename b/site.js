@@ -4,23 +4,23 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 /* ---------- where everything is, scene by scene ---------- */
 const H = .62, stack = [4, 3, 2, 1, 0].map((n) => [0, 0, n * H]), off = (z, i) => [7.5, 2.2, z + 1.1 + i * .05]
-const laid = [null, [-.34, .74, 0], [1.84, .74, 0], [-.34, -1.44, 0], [1.84, -1.44, 0]]
+const laid = [null, [-1.09, 1.09, 0], [1.09, 1.09, 0], [-1.09, -1.09, 0], [1.09, -1.09, 0]]
 // boxes (lid, 1, 2, 3, 4), then the camera: target height, distance, turn, tilt, sideways, up, lens. w: wide windows, t: tall ones
 const SCENES = {
   top: { at: stack, w: [1.5, 13.2, -30, 9, .2, -.055, .006], t: [1.7, 21.5, -30, 9, .03, .10, .006] },
-  box: { at: [[0, 0, 5.75], [0, 0, 4.0], [0, 0, 2.62], [0, 0, 1.3], [0, 0, 0]], w: [2.92, 18.6, -12, 15, .17, .01, .003], t: [2.9, 27.5, 26, 15, -.2, -.05, .003] },
+  box: { at: [[0, 0, 5.75], [0, 0, 4.0], [0, 0, 2.62], [0, 0, 1.3], [0, 0, 0]], w: [2.92, 19.4, -12, 15, .17, -.02, .003], t: [2.9, 27.5, 26, 15, -.2, -.05, .003] },
   words: { at: [off(4 * H, 0), ...stack.slice(1)], w: [2.2, 7.1, 4, 50, .215, 0, .008], t: [2.35, 15.5, 4, 50, 0, .24, .008] },
   voice: { at: [off(4 * H, 0), off(3 * H, 1), ...stack.slice(2)], w: [1.58, 6.9, -5, 54, .215, 0, .008], t: [1.72, 15.2, -5, 54, 0, .24, .008] },
   pictures: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), ...stack.slice(3)], w: [.98, 6.8, 9, 54, .215, 0, .01], t: [1.1, 15.2, 9, 54, 0, .24, .01] },
   orders: { at: [off(4 * H, 0), off(3 * H, 1), off(2 * H, 2), off(H, 3), stack[4]], w: [.35, 6.7, -7, 52, .215, 0, .01], t: [.4, 15, -7, 52, 0, .24, .01] },
-  ask: { at: laid, c: [.75, -.35, 1.8], w: [.3, 15.4, 0, 66, .2, 0, .002], t: [.3, 31, 0, 66, 0, .22, .002] },
+  ask: { at: laid, w: [.3, 15.4, 0, 66, .2, 0, .002], t: [.3, 31, 0, 66, 0, .22, .002] },
 }
 const KEYS = ['lid', 't1', 't2', 't3', 't4'], ids = Object.keys(SCENES), show = ids.slice(0, 6)
 const tall = () => innerWidth <= innerHeight
 const cam = (a) => ({ t: [0, 0, a[0]], d: a[1], az: a[2], el: a[3], x: a[4], y: a[5], f: a[6] })
 /** Everything between scene a and scene b. Boxes lift first, then slide away. */
 function pose(a, b, t) {
-  const A = SCENES[a], B = SCENES[b], w = tall() ? 't' : 'w', C = (A.c ?? [0, 0, 1]).map((x, i) => mix(x, (B.c ?? [0, 0, 1])[i], ease(t))), p = { view: cam(A[w].map((x, i) => mix(x, B[w][i], ease(t)))), board: C }; p.view.t = [C[0], C[1], p.view.t[2]]
+  const A = SCENES[a], B = SCENES[b], w = tall() ? 't' : 'w', p = { view: cam(A[w].map((x, i) => mix(x, B[w][i], ease(t)))) }
   KEYS.forEach((k, i) => { const u = A.at[i], v = B.at[i]; if (!u || !v) return; const far = Math.abs(u[0] - v[0]) > 1, up = far ? ease(clamp(t / .45)) : ease(t), go = far ? ease(clamp((t - .12) / .88)) ** 1.5 : ease(t); const q = [mix(u[0], v[0], go), mix(u[1], v[1], go), mix(u[2], v[2], up), 0, 0, far ? -.25 * go : 0]; if (q[0] < 7.2) p[k] = q })
   return p
 }
@@ -41,7 +41,7 @@ const draw = () => { const n = $$('#lines path').length; $$('#lines path').forEa
 
 /* ---------- start ---------- */
 outline()
-let L = null, sm = null, drag = 0, spinV = 0, spin = 0, aim = [0, 0], aimS = [0, 0], sig = '', last = 0, awake = true
+let L = null, sm = null, drag = 0, spinV = 0, spin = 0, sig = '', last = 0, awake = true
 const opened = new Promise((ok) => { const t0 = performance.now(); const go = (now) => { const cap = clamp((now - t0) / 1100); shown += (Math.min(real, cap) - shown) * .16; if (real >= 1 && shown > .985) { shown = 1; draw(); return ok() } draw(); requestAnimationFrame(go) }; if (calm || still) { const w = () => real >= 1 ? (shown = 1, draw(), ok()) : setTimeout(w, 50); w() } else requestAnimationFrame(go) })
 const engine = import('./box3d.js').then((m) => { real = .12; return m.lunchbox($('#box3d'), { touch, calm, onprogress: (p) => { real = .12 + .87 * p } }) }).catch((e) => { console.error(e); return null })
 const boxes = () => { const y = scrollY, vh = innerHeight; return ids.map((id) => { const e = document.getElementById(id); return { id, a: e.offsetTop + (id === 'ask' ? 0 : e.parentNode.offsetTop), h: e.offsetHeight, e } }) }
@@ -64,65 +64,50 @@ function leads(o) {
     else { const r = $('b', li).getBoundingClientRect(), Y = r.top + r.height / 2, X = Math.max(r.right, $('span', li).getBoundingClientRect().right) + 18, k = Math.min(x - 40, mix(X, x, .55)); out.push(`<path d="M${X} ${Y}L${k} ${Y}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="4"/>`) }
   }); g.innerHTML = out.join('')
 }
-const head = $('header'); let lastY = 0, T = 3, handW = 0, handTo = 0, handAt = [0, 0, 9], push = 0, late = 0, frozen = false, quiet = 0
-/* the box is on springs: tap it and the trays hop, point at a tray and it slides out */
-const hz = [0, 0, 0, 0, 0], hv = [0, 0, 0, 0, 0], out = [0, 0, 0, 0, 0], outV = [0, 0, 0, 0, 0]; let pick = -1
-const hop = (k = 1) => { [4.6, 3.1, 2.1, 1.1, 0].forEach((v, i) => { hv[i] = v * k }); wake() }
-function springs(dt) {
-  let go = false; const d = Math.min(.034, dt / 1000)
-  for (let i = 4; i >= 0; i--) { if (hz[i] > 0 || hv[i] > 0) { hv[i] -= 17 * d; hz[i] += hv[i] * d; const low = i < 4 ? hz[i + 1] : 0; if (hz[i] < low) { hz[i] = low; hv[i] = Math.abs(hv[i]) > .9 ? -hv[i] * .32 : 0 } if (hz[i] > 0 || hv[i] > 0) go = true } outV[i] += ((pick === i ? 1 : 0) - out[i]) * 150 * d - outV[i] * 17 * d; out[i] += outV[i] * d; if (Math.abs(outV[i]) + Math.abs((pick === i ? 1 : 0) - out[i]) > .002) go = true }
-  return go
-}
-function bend(p, a, b) {
-  KEYS.forEach((k, i) => { const q = p[k]; if (!q) return; if (hz[i] > 0) { q[2] += hz[i]; q[3] += Math.sin(hz[i] * 5) * .05 * (i ? .5 : 1); q[4] += Math.sin(hz[i] * 4 + i) * .05 } if (out[i] > .001) { const c = Math.cos(spin), s = Math.sin(spin), x = -.50 * out[i], y = -.34 * out[i]; q[0] += x * c + y * s; q[1] += -x * s + y * c } })
-}
+const head = $('header'); let lastY = 0, handW = 0, handTo = 0, handAt = [0, 0, 9]
+/* point at a tray and it slides out, once, and stays: no bounce */
+const out = [0, 0, 0, 0, 0]; let pick = -1
+const slide = (dt) => { let go = false; out.forEach((v, i) => { const to = pick === i ? 1 : 0; if (v === to) return; go = true; out[i] = Math.abs(to - v) < .003 ? to : v + (to - v) * (1 - Math.exp(-dt / 110)) }); return go }
+const bend = (p) => KEYS.forEach((k, i) => { const q = p[k]; if (!q || !out[i]) return; const c = Math.cos(spin), s = Math.sin(spin), x = -.50 * out[i], y = -.34 * out[i]; q[0] += x * c + y * s; q[1] += -x * s + y * c })
 function frame(now) {
-  awake = false; const dt = Math.min(120, now - (last || now - 16)); const y = scrollY
-  // nothing touched for a while: the water needs only 30 pictures a second
-  const idle = now - quiet > 700; if (idle && last && now - last < 30) return wake(); last = now
-  if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; const was = sm; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y; else quiet = now
-  push += (clamp((sm - was) / dt * .9, -3.5, 3.5) - push) * .2
+  awake = false; const dt = Math.min(60, now - (last || now - 16)), y = Math.max(0, scrollY); last = now
+  if (sm === null || calm || still || Math.abs(sm - y) > innerHeight * 3) sm = y; sm += (y - sm) * (1 - Math.exp(-dt / 95)); if (Math.abs(sm - y) < .4) sm = y
   words(y); const over = y > $('#solid').offsetTop - 90 && y < B[6].a - 60; head.classList.toggle('solid', over); if (Math.abs(y - lastY) > 6) { head.classList.toggle('off', over && y > lastY || y > B[6].a + B[6].h - innerHeight + 40); lastY = y }
   if (!L) return
-  const seen = y < $('#solid').offsetTop && y >= 0 || y > B[6].a - innerHeight; if (!seen || document.hidden) { sig = ''; return }
+  const seen = y < $('#solid').offsetTop || y > B[6].a - innerHeight; if (!seen || document.hidden) { sig = ''; last = 0; return }
   const [a, b, t] = where(sm)
   if (!drag) { spinV *= Math.exp(-dt / 260); const free = a === 'top' || a === 'box'; spin += spinV * dt; const near = Math.round(spin / (Math.PI * 2)) * Math.PI * 2; if (!free || b !== a && b !== 'box') spin += (near - spin) * (1 - Math.exp(-dt / 160)); if (Math.abs(spin - near) < .0004 && !free) spin = near; if (Math.abs(spinV) < 2e-5) spinV = 0 }
-  aimS = aimS.map((v, i) => { const n = v + (aim[i] - v) * (1 - Math.exp(-dt / 170)); return Math.abs(n - aim[i]) < .002 ? aim[i] : n })
-  if (b !== 'box') pick = -1; const springing = springs(dt); handW += (handTo - handW) * (1 - Math.exp(-dt / 110)); if (Math.abs(handW - handTo) < .002) handW = handTo; L.hand(handAt, handW)
-  if (!calm && !still) T += dt / 1000; L.tick(T, calm || still ? 0 : dt, push)
-  const k = [a, b, t.toFixed(4), spin.toFixed(4), aimS.map((v) => v.toFixed(3)), hz.map((v) => v.toFixed(3)), out.map((v) => v.toFixed(3)), innerWidth, innerHeight].join(), resized = L.size()
-  if (k !== sig || resized || springing) { sig = k; quiet = now; const p = pose(a, b, t); p.view.az += aimS[0] * 2.4; p.view.el -= aimS[1] * 1.5; bend(p); L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0; leads(o); $('#shade').classList.toggle('light', o > .6); wake() }
-  else if (still) { /* a picture for checking */ } else if (calm || frozen) { if (L.rest(2)) wake() }
-  else { L.live(L.busy || handW > .01); if (L.busy) quiet = now; late += ((dt > 58 ? 1 : 0) - late) * .08; if (late > .7) { late = 0; if (!L.lighter()) frozen = true } wake() }
+  if (b !== 'box') pick = -1; const sliding = slide(dt); handW += (handTo - handW) * (1 - Math.exp(-dt / 110)); if (Math.abs(handW - handTo) < .002) handW = handTo; L.hand(handAt, handW); L.tick(dt)
+  const k = [a, b, t.toFixed(4), spin.toFixed(4), innerWidth, innerHeight].join(), resized = L.size()
+  if (k !== sig || resized || sliding) { sig = k; const p = pose(a, b, t); bend(p); L.turn(spin); L.set(p); L.spin = spin; if (still || calm) L.rest(still || 8); else L.move(now, dt); const o = b === 'box' ? (a === 'box' ? 1 : t) : a === 'box' ? 1 - t : 0; leads(o); $('#shade').classList.toggle('light', o > .6); wake() }
+  else if (still) { /* a picture for checking */ } else if (L.busy) { L.move(now, dt); wake() } else if (sm !== y || spinV || L.rest(2)) wake(); else last = 0
 }
 const wake = () => { if (!awake) { awake = true; requestAnimationFrame(frame) } }
 engine.then(async (e) => {
   if (e) { L = e; window.lunch = e; e.size(); const [a, b, t] = where(scrollY); e.set(pose(a, b, t)); e.move(0, 16) }
-  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat'); B = boxes(); sig = ''; awake = false; wake(); if (e && !calm && !still && scrollY < innerHeight * .3) setTimeout(() => { hop(.8); spinV = -.0022 }, 700)
+  real = 1; await opened; root.className = 'js ready' + (e ? '' : ' flat'); B = boxes(); sig = ''; awake = false; wake()
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView(); document.title += ''
 })
 addEventListener('scroll', wake, { passive: true }); addEventListener('visibilitychange', () => { last = 0; sig = ''; wake() }); addEventListener('resize', () => { if (root.classList.contains('loading')) outline(); B = boxes(); sig = ''; for (const s of B) s.was = null; wake() }); new ResizeObserver(() => { B = boxes(); wake() }).observe($('#solid')); document.fonts?.ready.then(() => { B = boxes(); wake() })
 /* ---------- touching things ---------- */
 {
-  const c = $('#stage'), hover = matchMedia('(hover: hover)').matches, scene = () => where(sm ?? scrollY)[1], h = () => c.clientHeight; let x = 0, id = null, went = 0, wet = [99, 99], lamp = -1
+  const c = $('#stage'), hover = matchMedia('(hover: hover)').matches, scene = () => where(sm ?? scrollY)[1], h = () => c.clientHeight; let x = 0, y = 0, id = null, went = 0, turning = false
   const food = (q) => q?.what === 'tier' && q.top && !['top', 'box'].includes(scene())
   const look = (e) => {
     if (!L || calm) return null; const q = L.hit(e.clientX / innerWidth, e.clientY / h()), what = q?.what
-    if (what === 'water' && Math.hypot(q.at[0] - wet[0], q.at[1] - wet[1]) > .42) { wet = q.at; L.drop(q.at[0], q.at[1]) }
     if (food(q)) { handAt = q.at; handTo = .16 } else handTo = 0
-    if (what === 'lantern' && lamp !== q.id) L.lantern(q.id, [clamp(e.movementX / 14, -1.6, 1.6) || .8, .5]); lamp = what === 'lantern' ? q.id : -1
     pick = scene() === 'box' && what === 'tier' ? KEYS.indexOf(q.id) : -1; $$('.tags li').forEach((li, i) => li.classList.toggle('up', pick === i + 1))
-    c.style.cursor = drag ? 'grabbing' : what === 'lantern' || what === 'neon' || pick > 0 ? 'pointer' : what === 'tier' || what === 'lid' ? (scene() === 'top' ? 'grab' : 'pointer') : ''; return q
+    c.style.cursor = drag ? 'grabbing' : pick > 0 ? 'pointer' : what === 'tier' || what === 'lid' ? (scene() === 'top' ? 'grab' : 'pointer') : ''; return q
   }
-  if (hover && !calm && !still) addEventListener('pointermove', (e) => { quiet = performance.now(); if (!drag) aim = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (e.target.closest?.('#stage,main') && !e.target.closest('#solid,a,button,textarea')) look(e); else handTo = 0; if (L) wake() }, { passive: true })
-  c.addEventListener('pointerdown', (e) => { id = e.pointerId; x = e.clientX; went = 0; if (scrollY <= B[1].a + innerHeight) { drag = 1; c.setPointerCapture(id); c.style.cursor = 'grabbing' } })
-  c.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = (e.clientX - x) * .0065; x = e.clientX; went += Math.abs(d); if (!drag || went < .03) return; spin += d; spinV = clamp(d / 16, -.005, .005); wake() })
-  const up = (e) => { if (id === null) return; id = null; drag = 0; quiet = performance.now(); wake(); if (e.type === 'pointercancel' || went > .03 || calm || !L) return
+  if (hover && !calm && !still) addEventListener('pointermove', (e) => { if (e.target.closest?.('#stage,main') && !e.target.closest('#solid,a,button,textarea')) look(e); else handTo = 0; if (L) wake() }, { passive: true })
+  // it turns only when you clearly pull sideways, so scrolling with a thumb never nudges it
+  c.addEventListener('pointerdown', (e) => { id = e.pointerId; x = e.clientX; y = e.clientY; went = 0; turning = false; drag = 0; spinV = 0 })
+  c.addEventListener('pointermove', (e) => { if (e.pointerId !== id || scrollY > B[1].a + innerHeight) return; const dx = e.clientX - x, dy = Math.abs(e.clientY - y); if (!turning) { if (Math.abs(dx) < 10 && dy < 10) return; if (Math.abs(dx) < dy * 1.5) { id = null; return } turning = true; drag = 1; went = 1; x = e.clientX; c.setPointerCapture(id); c.style.cursor = 'grabbing'; return } x = e.clientX; const d = dx * .0065; spin += d; spinV = clamp(d / 16, -.004, .004); wake() })
+  const up = (e) => { if (id === null) return; id = null; drag = 0; wake(); if (e.type === 'pointercancel' || went || calm || !L) return
     const q = L.hit(e.clientX / innerWidth, e.clientY / h()); if (!q) return
-    if (q.what === 'neon') L.neon(); else if (q.what === 'lantern') L.lantern(q.id, [e.clientX > innerWidth / 2 ? 3 : -3, 1.5]); else if (q.what === 'water') { L.drop(q.at[0], q.at[1]); setTimeout(() => L.drop(q.at[0], q.at[1]), 130) }
-    else if (food(q)) L.tap(q.at); else if (scene() === 'box' && q.what === 'tier') document.getElementById(ids[KEYS.indexOf(q.id) + 1]).scrollIntoView({ behavior: 'smooth' }); else if (q.what === 'tier' || q.what === 'lid') hop() }
+    if (food(q)) L.tap(q.at); else if (scene() === 'box' && q.what === 'tier') document.getElementById(ids[KEYS.indexOf(q.id) + 1]).scrollIntoView({ behavior: 'smooth' }); else if (scene() === 'top') $('#box').scrollIntoView({ behavior: 'smooth' }) }
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.style.touchAction = 'pan-y'
-  $$('.tags li').forEach((li, i) => { li.onpointerenter = () => { pick = i + 1; quiet = performance.now(); wake() }; li.onpointerleave = () => { pick = -1; wake() } })
+  $$('.tags li').forEach((li, i) => { li.onpointerenter = () => { pick = i + 1; wake() }; li.onpointerleave = () => { pick = -1; wake() } })
 }
 
 /* ---------- headings arrive like a cut ---------- */
@@ -131,8 +116,12 @@ if (!calm) {
   const split = (n, k) => { for (const c of [...n.childNodes]) if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.data.split(/(\s+)/).forEach((w) => { if (!w.trim()) return f.append(w); const e = document.createElement('span'); e.className = 'w'; e.style.setProperty('--i', k.n++); e.textContent = w; f.append(e) }); c.replaceWith(f) } else split(c, k) }
   const go = () => $$('h1,h2').forEach((e) => { split(e, { n: 0 }); e.classList.add('cutin'); io.observe(e) }); if (still) { /* pictures for checking show the plain heading */ } else { engine.then(() => opened).then(go) }
 }
-/* cards lean towards you */
-if (matchMedia('(hover: hover)').matches && !calm) $('#solid').addEventListener('pointermove', (e) => { const el = e.target.closest('.cards button,.nutri,.proof'); if (el !== tilted) { tilted?.style.setProperty('--rx', '0deg'); tilted?.style.setProperty('--ry', '0deg'); tilted = el } if (!el) return; const r = el.getBoundingClientRect(); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 11 + 'deg'); el.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 9 + 'deg') }, { passive: true }); var tilted
+/* one lamp for the whole page: every surface was rendered twice, lit from the left and from the right, and your hand moves between the two */
+if (matchMedia('(hover: hover)').matches && !calm) {
+  let near = null, ev = null, due = false
+  const lamp = () => { due = false; const el = ev.target.closest?.('.lean,a.slab,.how .slab,.proof'); root.style.setProperty('--lx', (ev.clientX / innerWidth).toFixed(3)); if (el !== near) { near?.style.setProperty('--rx', '0deg'); near?.style.setProperty('--ry', '0deg'); near?.classList.remove('near'); near = el; el?.classList.add('near') } if (!el) return; const r = el.getBoundingClientRect(), x = clamp((ev.clientX - r.left) / r.width), y = clamp((ev.clientY - r.top) / r.height), k = Math.min(1, 420 / r.width); el.style.setProperty('--ry', ((x - .5) * 18 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - y) * 14 * k).toFixed(2) + 'deg'); el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%') }
+  $('#solid').addEventListener('pointermove', (e) => { ev = e; if (!due) { due = true; requestAnimationFrame(lamp) } }, { passive: true })
+}
 
 /* ---------- the sample call ---------- */
 {
@@ -174,7 +163,7 @@ if (matchMedia('(hover: hover)').matches && !calm) $('#solid').addEventListener(
     ['Found something cheaper', 6, [['Same thing, ten rupees less. You’d do it too.', 'Call 04, at 1:09'], ['There was an offer on the app.', 'Call 27, at 0:47']], 'Real, but small. Everyone in the room thought it was this.'],
     ['Something else', 4, [['We moved. The new place has a different shop.', 'Call 35, at 2:40'], ['My daughter doesn’t like it any more.', 'Call 16, at 1:33']], 'No pattern here. We left it that way.'],
   ]
-  const box = $('.reasons'); box.innerHTML = R.map((r, i) => `<button type="button" role="tab" id="r${i}" aria-controls="proof" style="--k:${r[1] / 21}"><span>${r[0]}</span><b>${r[1]} of 40</b></button>`).join(''); const bs = $$('button', box)
+  const box = $('.reasons'); box.innerHTML = R.map((r, i) => `<button class="slab pap" type="button" role="tab" id="r${i}" aria-controls="proof" style="--k:${r[1] / 21}"><i></i><span>${r[0]}</span><b>${r[1]} of 40</b></button>`).join(''); const bs = $$('button', box)
   const pick = (i) => { bs.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); $('#proof').setAttribute('aria-labelledby', 'r' + i); $('#proof').innerHTML = R[i][2].map(([q, s]) => `<div><q>${q}</q><small>${s}</small></div>`).join('') + `<p>${R[i][3]}</p>` }
   bs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const n = (i + d + 4) % 4; pick(n); bs[n].focus() } } }); pick(0)
 }
@@ -202,15 +191,6 @@ $$('.grains canvas').forEach((c) => {
   const at = (e) => { mx = e.offsetX; my = e.offsetY; start() }, gone = () => { mx = my = -1e4; start() }; c.addEventListener('pointermove', at); c.addEventListener('pointerdown', at); for (const k of ['pointerleave', 'pointerup', 'pointercancel']) c.addEventListener(k, gone)
 })
 
-/* ---------- questions to bring ---------- */
-{
-  const Q = [
-    ['shop', 'Why did they stop buying?', 'People who bought, then went quiet', 'The reasons, biggest first'], ['brand', 'Who did we lose them to?', 'People who switched', 'What tipped it, and when'], ['product', 'Why did they send it back?', 'Recent returns', 'What the return form didn’t ask'],
-    ['brand', 'What do they call us at home?', 'Regular buyers', 'Their words, for your next ad'], ['product', 'Will the new idea land?', 'The people it’s meant for', 'Where they get confused'], ['shop', 'What does the shopkeeper see?', 'Shops that sell you', 'What people ask for and don’t find'],
-    ['product', 'Why once, and never again?', 'One-time buyers', 'What happened after the box opened'], ['brand', 'Did they get the ad?', 'People who saw it', 'What they thought it said'], ['shop', 'Why is this city slower?', 'Buyers and shops in that city', 'What’s different there'],
-  ]
-  const ul = $('.cards'), fill = (k) => { ul.innerHTML = Q.filter((q) => !k || q[0] === k).map((q) => `<li><button type="button" data-q="${q[1]}"><b>${q[1]}</b><span><em>We call</em> ${q[2][0].toLowerCase() + q[2].slice(1)}</span><span><em>You get</em> ${q[3][0].toLowerCase() + q[3].slice(1)}</span></button></li>`).join('') }; fill('')
-  $('.chips').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'luck') { const l = $$('button', ul); return l[Math.random() * l.length | 0].click() } $$('.chips button:not(.luck)').forEach((x) => x.setAttribute('aria-pressed', x === b)); fill(b.dataset.k) }
-  ul.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('#q').value = b.dataset.q; $('#ask').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) }
-}
+/* ---------- anything that carries a question puts it in the box ---------- */
+addEventListener('click', (e) => { const a = e.target.closest('[data-q]'); if (!a) return; e.preventDefault(); $('#q').value = a.dataset.q; $('#ask').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) })
 $('#send').onclick = (e) => { const q = $('#q').value.trim(); if (!q) { e.preventDefault(); $('#q').focus(); return } e.currentTarget.href = `https://wa.me/919900664100?text=${encodeURIComponent(q)}` }

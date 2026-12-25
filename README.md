@@ -24,4 +24,4 @@ The call and the answer shown are samples, and are labelled as samples.
 
 ## Version B
 
-The folder `b/` holds a second version for an A/B test: the same box and tiles drawn live in the browser, with a longer, more technical page. See `b/README.md`.
+The folder `b/` is the site: the same box and tiles drawn live in the browser. See `b/README.md`. Version A above is kept as it was.
