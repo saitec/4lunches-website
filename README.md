@@ -8,7 +8,7 @@ The same lunchbox and red tiles as version A, drawn live in the browser instead 
 | `style.css` | The look, every screen size |
 | `site.js` | Scroll scenes, loader, sample call, sample answer, question cards, WhatsApp link |
 | `box3d.js` | The live renderer: materials, light, reflections, camera |
-| `box.bin` | The Blender box, packed small (2 MB). Made by `tools/export.py` from `../render/scene_final.py` |
+| `box.json` | The Blender box, packed small (1.3 MB over the wire). Made by `tools/export.py` from `../render/scene_final.py` |
 | `vendor/` | three.js r188, MIT licence |
 | `pic/` | Stills from the same renderer |
 

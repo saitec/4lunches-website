@@ -80,6 +80,6 @@ for g,obs in by.items():
         Q=np.array([MX(x.tolist()).to_quaternion()[:] for x in R_])[:,[1,2,3,0]]; lo=P.min(0);sp=P.max(0)-lo; sm=s.max()
         rec=np.zeros(len(P),np.dtype([('p','<u2',3),('a','u1'),('s','u1'),('q','<i2',4)])); rec['p']=np.round((P-lo)/sp*65535); rec['a']=np.round(A*255); rec['s']=np.round(s/sm*255); rec['q']=np.round(Q*32767)
         H_['grains'].append(dict(g=gg,m=m,shape=shp,n=len(P),lo=lo.tolist(),sp=sp.tolist(),sm=float(sm),o=add(rec)))
-j=json.dumps(H_,separators=(',',':')).encode(); j+=b' '*((4-len(j)%4)%4); open('box.bin','wb').write(np.uint32(len(j)).tobytes()+j+bytes(out)); print('bytes',len(out),'meshes',len(H_['meshes']))
+j=json.dumps(H_,separators=(',',':')).encode(); j+=b' '*((4-len(j)%4)%4); import base64; open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','box.json'),'w').write(json.dumps({'box':base64.b64encode(np.uint32(len(j)).tobytes()+j+bytes(out)).decode()})); print('bytes',len(out),'meshes',len(H_['meshes']))
 for x in H_['meshes']: print(x['g'],x['m'],x['n'],x['t']//3,len(x['at']))
 for x in H_['grains']: print(x['g'],x['m'],x['shape'],x['n'])

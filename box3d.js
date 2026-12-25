@@ -133,9 +133,9 @@ function room(scene, light) {
 
 export async function lunchbox(canvas, { touch = false, calm = false, onprogress = () => {} } = {}) {
   let R; try { R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }) } catch { return null }
-  const res = await fetch(new URL('box.bin', import.meta.url)); if (!res.ok) return null
-  const total = 2050000, parts = []; let got = 0; if (res.body?.getReader) { const rd = res.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onprogress(min(.9, got / total * .9)) } }
-  const buf = parts.length ? await new Blob(parts).arrayBuffer() : await res.arrayBuffer()
+  const res = await fetch(new URL('box.json', import.meta.url)); if (!res.ok) return null
+  const total = 2759271, parts = []; let got = 0; if (res.body?.getReader) { const rd = res.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onprogress(min(.9, got / total * .9)) } }
+  const text = atob((parts.length ? JSON.parse(await new Blob(parts).text()) : await res.json()).box), buf = new ArrayBuffer(text.length), byte = new Uint8Array(buf); for (let i = 0; i < text.length; i++) byte[i] = text.charCodeAt(i)
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.info.autoReset = false; U.uN.value = noisePicture()
   const scene = new THREE.Scene(), G = unpack(buf), all = new THREE.Group(); scene.background = new THREE.Color(.05, .004, .002); for (const k in G) { G[k].rotation.order = 'ZYX'; all.add(G[k]) } scene.add(all); U.uMir.value = null; const { ground } = room(scene)
 
