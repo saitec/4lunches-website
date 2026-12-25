@@ -30,12 +30,12 @@ a{color:inherit}
 
 /* what stays on screen */
 header{position:fixed;z-index:7;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,2.4vh,28px) var(--pad)}
-.logo{font:400 clamp(24px,1.9vw,34px)/1 "JUST Serif",Georgia,serif;text-decoration:none;padding:10px 0;transition:opacity .25s,visibility .25s}.tray-by .logo{opacity:0;visibility:hidden}
+.logo{font:clamp(36px,2.9vw,54px)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-decoration:none;padding:6px 0;transition:opacity .25s,visibility .25s,transform .4s cubic-bezier(.3,1.7,.5,1)}@media(hover:hover){.logo:hover{transform:rotate(-12deg) scale(1.12)}}.tray-by .logo{opacity:0;visibility:hidden}
 .links{display:flex;align-items:center;gap:clamp(18px,2.2vw,38px);transition:opacity .6s .5s,visibility 0s .5s}.links a:not(.btn){font-size:16px;text-decoration:none;padding:12px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .35s var(--ease),opacity .25s,visibility .25s}.links a:not(.btn):hover{background-size:100% 1px}.tray-by .links a:not(.btn){opacity:0;visibility:hidden}
 .btn{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:700;text-decoration:none;text-shadow:none;white-space:nowrap;transition:background .2s,transform .3s var(--ease)}.btn:active{transform:scale(.97)}
 .btn.small{min-height:44px;padding:0 20px;font-size:16px}
 @media(hover:hover){.btn:hover{background:var(--gold)}}
-.links a:not(.btn),.logo{text-shadow:0 1px 12px rgb(40 3 0/.7)}
+.links a:not(.btn){text-shadow:0 1px 12px rgb(40 3 0/.7)}
 .line{text-underline-offset:6px;text-decoration-thickness:1px;white-space:nowrap;padding:14px 0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}.btn:focus-visible{border-radius:99px}
 .skip{position:fixed;z-index:9;left:-999px;top:10px;background:var(--paper);color:var(--ink);padding:12px 18px}.skip:focus{left:10px}
