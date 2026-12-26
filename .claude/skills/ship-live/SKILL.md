@@ -77,7 +77,7 @@ Look at them before you commit. Half-loaded pictures and blank frames are the us
 
 ## 6. Write three files for three readers
 
-**README.md, for someone deciding whether to care.** 1,000 to 2,000 words with plenty of pictures. In this order: what it is, the live link, moving picture, run it in a minute, "I want to change X, open Y", how it goes live, what it takes to keep it going, credits.
+**README.md, for someone deciding whether to care.** 1,000 to 2,000 words with plenty of pictures. In this order: what it is, the live link, moving picture, run it in a minute, "I want to change X, open Y", how it goes live, what it takes to keep it going, and whose third-party work is in it.
 
 **AGENTS.md, for a coding agent.** Under 100 lines, because it's read on every task. Commands, where things are, what "done" means, rules, and the traps you fell into yourself. Point `CLAUDE.md` at it with one line: `@AGENTS.md`. Leave out anything the agent can see by opening the code.
 
@@ -85,7 +85,23 @@ Look at them before you commit. Half-loaded pictures and blank frames are the us
 
 Write down each fact once and link to it from elsewhere. Run every command you print.
 
-## 7. Prove it, then say it
+## 7. Fill in the About box, and leave no credits
+
+Every repo, every time:
+
+- **About, description:** one line written for this repo alone. Say what it is and what's odd or good about it. Never reuse a line from another repo, and rewrite it when the site changes.
+- **About, website:** the GitHub Pages address, so the live version is one click away.
+- **README, near the top:** `**Hosted version:** <address>`. If there is a public copy on Claude showing the same design, add `**Cloud artifact version:** <address>`. Don't link a private or outdated copy.
+- **No credits for the agent.** No "made with" lines, badges, commit trailers, pull request footers or agent names as the commit author. The repo belongs to its owner.
+- **Keep other people's credits.** Licences, `THIRD-PARTY.md` and names of artists stay.
+
+An agent may not be allowed to change the About box. If so, give the owner this to run:
+
+```bash
+gh repo edit OWNER/REPO --description "One line about this repo" --homepage "https://OWNER.github.io/REPO/"
+```
+
+## 8. Prove it, then say it
 
 - The workflow run is green. Open it and look.
 - `verify-live.mjs` says every file matches.

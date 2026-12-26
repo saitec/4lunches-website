@@ -6,7 +6,7 @@
 
 4Lunches phones a brand's customers with an AI and keeps asking why. A person checks the answer. This is the website, a Japanese lunchbox that opens as you scroll.
 
-### [Open the site](https://saitec.github.io/4lunches-website/)
+**Hosted version:** https://saitec.github.io/4lunches-website/
 
 [![Check and go live](https://github.com/saitec/4lunches-website/actions/workflows/live.yml/badge.svg)](https://github.com/saitec/4lunches-website/actions/workflows/live.yml)
 
