@@ -184,3 +184,5 @@ There's no server to pay for or patch. Little can go wrong on its own, but a few
 - Brand names and logos belong to their owners.
 
 There's no open licence on the code, words or pictures. You're welcome to read and learn from them. Ask before you reuse them.
+
+**Guides:** [Whose work we use](THIRD-PARTY.md)
