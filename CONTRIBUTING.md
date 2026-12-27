@@ -6,7 +6,7 @@ You don't need to be a programmer to fix a sentence here.
 
 1. On GitHub, open `site/index.html` (home page) or `site/pages.js` (everything else).
 2. Click the pencil, change the words, and choose "Create a new branch and start a pull request".
-3. The checks run by themselves. Green tick: merge it. A few minutes later it's live.
+3. The checks run by themselves. Green tick: it merges itself if you can push to this repo, and a few minutes later it's live. Not ready? Open it as a draft.
 
 In `pages.js`, change only what's between the quote marks. If you need an apostrophe, use the curly one (’).
 
